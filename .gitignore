@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+# Signing keys are secrets. Development keys are generated here by `npm run keygen`.
+keys/
+# Personal working notes, not part of the project.
+notes/
+.DS_Store

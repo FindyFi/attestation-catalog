@@ -1,0 +1,422 @@
+openapi: 3.1.0
+info:
+  title: Findynet catalogue of attestations
+  version: 0.1.0
+  summary: Read API of the catalogue of attestations, following EC TS11 v1.0.1.
+  description: |
+    The public read API of Findynet's catalogue of attestations. It follows EC TS11 v1.0.1,
+    section 5.3.1 and Annex A.3 (eudi-doc-standards-and-technical-specifications, commit
+    bf3b682). Where TS11's text and annexes disagree or leave a choice open, this document
+    says what the catalogue does; spec/README.md in the source repository lists each case.
+
+    Differences from Annex A.3:
+
+    - `GET /schemas/{schemaId}` is defined here. TS11 section 5.3.1 defines it; A.3 lacks it.
+    - `trustedAuthorities` is an array, as in TS11 section 4.3.1 and Annex A.2.
+    - `id` is always present in a record.
+    - PUT and DELETE answer 405: TS11 section 5.2.2 hasn't defined their authorisation yet.
+      Records are managed through pull requests.
+
+    **Signatures.** Successful responses are compact JWS (`application/jwt`) signed with
+    ES256. The JOSE header is `{alg, typ: "JWT", kid}`. The public keys are at
+    `/.well-known/jwks.json`, which the `x-jku-url` response header also names.
+
+    **Queries.** Parameter names are matched without regard to case, so the lowercase names
+    of TS11 section 5.3.1 work too, and `supportedformat` is accepted for `supportedFormats`.
+    Parameters combine with AND. Records are ordered by `id`. A query that matches nothing
+    returns 200 with `total` 0. A request is rejected with 400 if it has an unknown
+    parameter, gives a single-value parameter more than once, has more than 4 filter
+    parameters (all parameters except `limit` and `offset`), or has an invalid value.
+
+    **`+` in query values.** Send `dc+sd-jwt` as `dc%2Bsd-jwt`. An unescaped `+` is decoded as
+    a space, so `dc sd-jwt` is also accepted as `dc+sd-jwt`.
+
+    **URIs.** `schemaUri` and `rulebookUri` are compared with the record's URIs after
+    removing any fragment from both, such as a `#integrity` suffix (TS11 section 4.3.2).
+
+    **Limits (TS11 section 5.6).** 60 requests a minute per IP address on `/v1/schemas`
+    and `/v1/schemas/{schemaId}` together; at most 4 filter parameters per query; `limit`
+    at most 100.
+
+    **Caching.** Successful responses may be cached for 5 minutes and carry an `ETag`
+    computed over the unsigned data, so `If-None-Match` gives 304 while the data is
+    unchanged, even though each new signature differs.
+  contact:
+    name: Findynet Cooperative
+    url: https://findy.fi
+servers:
+  - url: https://catalog.digicredential.eu/v1
+    description: Production (not deployed yet)
+tags:
+  - name: Schemas
+    description: Machine-readable attestation schemas (SchemaMeta records)
+  - name: Keys
+    description: Keys that verify the signed responses
+
+paths:
+  /schemas:
+    get:
+      tags: [Schemas]
+      summary: List attestation schemas
+      description: |
+        Returns a page of SchemaMeta records matching the filters, as a JWS whose payload is
+        a `SignedSchemaListPayload`. Without filters, the page is taken from all records.
+        HEAD is also supported.
+      operationId: listSchemas
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/supportedFormats'
+        - $ref: '#/components/parameters/attestationLoS'
+        - $ref: '#/components/parameters/bindingType'
+        - $ref: '#/components/parameters/trustedAuthoritiesFrameworkType'
+        - $ref: '#/components/parameters/trustedAuthoritiesValue'
+        - $ref: '#/components/parameters/schemaUri'
+        - $ref: '#/components/parameters/rulebookUri'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: |
+            A JWS in compact serialisation. Its payload is a `SignedSchemaListPayload`.
+          headers:
+            x-jku-url:
+              $ref: '#/components/headers/x-jku-url'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/jwt:
+              schema:
+                type: string
+                description: JWS compact serialisation; payload `SignedSchemaListPayload`.
+        '304':
+          description: Not modified (`If-None-Match` matched the current `ETag`).
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /schemas/{schemaId}:
+    parameters:
+      - name: schemaId
+        in: path
+        required: true
+        description: The `id` of the attestation schema.
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [Schemas]
+      summary: Get one attestation schema
+      description: |
+        Returns the SchemaMeta record with this `id`, as a JWS whose payload is a
+        `SignedSchemaPayload`. Defined by TS11 section 5.3.1; missing from Annex A.3.
+        HEAD is also supported.
+      operationId: getSchema
+      responses:
+        '200':
+          description: |
+            A JWS in compact serialisation. Its payload is a `SignedSchemaPayload`.
+          headers:
+            x-jku-url:
+              $ref: '#/components/headers/x-jku-url'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/jwt:
+              schema:
+                type: string
+                description: JWS compact serialisation; payload `SignedSchemaPayload`.
+        '304':
+          description: Not modified (`If-None-Match` matched the current `ETag`).
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: No attestation schema has this `id`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    put:
+      tags: [Schemas]
+      summary: Not available
+      description: |
+        Annex A.3 defines PUT, but TS11 section 5.2.2 hasn't defined its authorisation.
+        Records are managed through pull requests instead.
+      operationId: updateSchema
+      responses:
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    delete:
+      tags: [Schemas]
+      summary: Not available
+      description: |
+        Annex A.3 defines DELETE, but TS11 section 5.2.2 hasn't defined its authorisation.
+        Records are managed through pull requests instead.
+      operationId: deleteSchema
+      responses:
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /.well-known/jwks.json:
+    servers:
+      - url: https://catalog.digicredential.eu
+    get:
+      tags: [Keys]
+      summary: Signing keys
+      description: |
+        The public keys that verify responses: the current key, and the next one when a
+        rotation is coming. Select the key by the JWS header's `kid`.
+      operationId: getJwks
+      responses:
+        '200':
+          description: A JSON Web Key Set (RFC 7517) of EC P-256 public keys.
+          headers:
+            Cache-Control:
+              description: '`public, max-age=3600`'
+              schema:
+                type: string
+          content:
+            application/jwk-set+json:
+              schema:
+                $ref: '#/components/schemas/JWKS'
+
+components:
+  parameters:
+    id:
+      name: id
+      in: query
+      description: Records with this `id`.
+      schema:
+        type: string
+        format: uuid
+    supportedFormats:
+      name: supportedFormats
+      in: query
+      description: |
+        Records that support any of these formats (comma-separated). Send `+` as `%2B`.
+      schema:
+        type: array
+        items:
+          type: string
+          enum: [dc+sd-jwt, mso_mdoc, jwt_vc_json, jwt_vc_json-ld, ldp_vc]
+      style: form
+      explode: false
+    attestationLoS:
+      name: attestationLoS
+      in: query
+      description: Records with this level of security.
+      schema:
+        type: string
+        enum: [iso_18045_high, iso_18045_moderate, iso_18045_enhanced-basic, iso_18045_basic]
+    bindingType:
+      name: bindingType
+      in: query
+      description: Records with this binding type.
+      schema:
+        type: string
+        enum: [claim, key, biometric, none]
+    trustedAuthoritiesFrameworkType:
+      name: trustedAuthoritiesFrameworkType
+      in: query
+      description: |
+        Records with a `trustedAuthorities` element of this framework type. Together with
+        `trustedAuthoritiesValue`, both must match the same element.
+      schema:
+        type: string
+        enum: [aki, etsi_tl, openid_federation]
+    trustedAuthoritiesValue:
+      name: trustedAuthoritiesValue
+      in: query
+      description: |
+        Records with a `trustedAuthorities` element whose `value` equals this. Together with
+        `trustedAuthoritiesFrameworkType`, both must match the same element.
+      schema:
+        type: string
+    schemaUri:
+      name: schemaUri
+      in: query
+      description: |
+        Records with a `schemaURIs` element whose `uri` equals this, both compared without a
+        fragment. For an SD-JWT VC, this is the credential's `vct`.
+      schema:
+        type: string
+        format: uri
+    rulebookUri:
+      name: rulebookUri
+      in: query
+      description: Records whose `rulebookURI` equals this, both compared without a fragment.
+      schema:
+        type: string
+        format: uri
+    limit:
+      name: limit
+      in: query
+      description: The number of records to return.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    offset:
+      name: offset
+      in: query
+      description: The number of matching records to skip.
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+
+  headers:
+    x-jku-url:
+      description: URL of the JSON Web Key Set that verifies the signature (Annex A.3).
+      schema:
+        type: string
+        format: uri
+        const: https://catalog.digicredential.eu/.well-known/jwks.json
+    ETag:
+      description: Computed over the unsigned data, so it stays the same across signatures.
+      schema:
+        type: string
+    Cache-Control:
+      description: '`public, max-age=300, stale-while-revalidate=3600`'
+      schema:
+        type: string
+
+  responses:
+    BadRequest:
+      description: |
+        Invalid request: an unknown parameter, a single-value parameter given more than
+        once, more than 4 filter parameters, or an invalid value.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    TooManyRequests:
+      description: Rate limit exceeded. Retry after the number of seconds in `Retry-After`.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    MethodNotAllowed:
+      description: Only GET and HEAD are available.
+      headers:
+        Allow:
+          schema:
+            type: string
+            const: GET, HEAD
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+
+  schemas:
+    SignedSchemaListPayload:
+      title: SignedSchemaListPayload
+      description: The payload of the JWS returned by `GET /schemas` (Annex A.3).
+      type: object
+      properties:
+        iss:
+          type: string
+          format: uri
+          description: The catalogue, `https://catalog.digicredential.eu`.
+        iat:
+          type: integer
+          description: When the response was signed, in seconds since the epoch.
+        data:
+          $ref: '#/components/schemas/PaginatedSchemaList'
+      required: [iss, iat, data]
+      additionalProperties: false
+
+    SignedSchemaPayload:
+      title: SignedSchemaPayload
+      description: |
+        The payload of the JWS returned by `GET /schemas/{schemaId}`: the list's envelope
+        with one record in place of the page.
+      type: object
+      properties:
+        iss:
+          type: string
+          format: uri
+          description: The catalogue, `https://catalog.digicredential.eu`.
+        iat:
+          type: integer
+          description: When the response was signed, in seconds since the epoch.
+        data:
+          $ref: '#/components/schemas/SchemaMeta'
+      required: [iss, iat, data]
+      additionalProperties: false
+
+    PaginatedSchemaList:
+      title: PaginatedSchemaList
+      type: object
+      properties:
+        total:
+          type: integer
+          description: Number of records matching the query.
+        limit:
+          type: integer
+          description: The limit for this page.
+        offset:
+          type: integer
+          description: The offset for this page.
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/SchemaMeta'
+      required: [total, limit, offset, data]
+      additionalProperties: false
+
+    SchemaMeta:
+      $ref: 'schema-meta.schema.json'
+
+    Problem:
+      title: Problem
+      description: An error, as RFC 9457 problem details.
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+
+    JWKS:
+      title: JWKS
+      type: object
+      properties:
+        keys:
+          type: array
+          items:
+            type: object
+            properties:
+              kty:
+                const: EC
+              crv:
+                const: P-256
+              x:
+                type: string
+              y:
+                type: string
+              kid:
+                type: string
+                description: RFC 7638 thumbprint of the key.
+              alg:
+                const: ES256
+              use:
+                const: sig
+            required: [kty, crv, x, y, kid, alg, use]
+      required: [keys]

@@ -1,0 +1,20 @@
+{
+  "id": "9477d9ac-06ae-43a7-a192-87306b0ebd11",
+  "version": "0.1.0",
+  "rulebookURI": "https://openbadge.digicredential.eu/rulebooks/open-badge/0.1/rulebook-open-badge.html",
+  "trustedAuthorities": [
+    {
+      "frameworkType": "openid_federation",
+      "value": "https://findy.trustregistry.eu"
+    }
+  ],
+  "attestationLoS": "iso_18045_basic",
+  "bindingType": "none",
+  "supportedFormats": ["dc+sd-jwt"],
+  "schemaURIs": [
+    {
+      "formatIdentifier": "dc+sd-jwt",
+      "uri": "https://openbadge.digicredential.eu/credentials/v3/OpenBadgeVCT.json"
+    }
+  ]
+}

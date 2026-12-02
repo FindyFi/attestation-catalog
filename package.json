@@ -1,0 +1,33 @@
+{
+  "name": "attestation-catalog",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Findynet's catalogue of attestations (EC TS11): signed SchemaMeta API and a human-readable view",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "npm run build:catalogue && npm run build:site",
+    "build:catalogue": "node src/build/catalogue.js",
+    "build:site": "node src/site/build.js",
+    "start": "node src/server.js",
+    "keygen": "node scripts/keygen.js",
+    "test": "node --test",
+    "lint": "eslint . && prettier --check ."
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "jose": "^6.2.19"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.1",
+    "yaml": "^2.9.1"
+  }
+}

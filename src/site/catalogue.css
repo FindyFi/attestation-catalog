@@ -1,0 +1,168 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --fg: #1c2330;
+  --muted: #566075;
+  --link: #0b5cad;
+  --line: #d5dae3;
+  --accent: #e8f0fb;
+  --warn-bg: #fff4d6;
+  --warn-line: #c58a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181f;
+    --fg: #e4e8ef;
+    --muted: #9aa5b8;
+    --link: #7db3f0;
+    --line: #333b49;
+    --accent: #1d2735;
+    --warn-bg: #3a2f10;
+    --warn-line: #d9a520;
+  }
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+}
+a {
+  color: var(--link);
+}
+header.site,
+main,
+footer {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+}
+header.site {
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+header.site a {
+  text-decoration: none;
+}
+footer,
+.meta {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+code,
+.uri {
+  font-family: ui-monospace, monospace;
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: 1.75rem;
+  margin: 0.5rem 0;
+}
+h2 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+ul.types {
+  list-style: none;
+  padding: 0;
+}
+ul.types li {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.25rem 1rem 0.5rem;
+  margin: 0.75rem 0;
+}
+.status {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border-radius: 1rem;
+  background: var(--accent);
+  color: var(--fg);
+}
+dl {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.125rem 1rem;
+}
+dt {
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+dd ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+@media (min-width: 40rem) {
+  dl {
+    grid-template-columns: 12rem 1fr;
+  }
+  dt {
+    margin-top: 0;
+  }
+}
+aside.superseded {
+  background: var(--warn-bg);
+  border-left: 4px solid var(--warn-line);
+  padding: 0.5rem 1rem;
+  margin: 1rem 0;
+}
+
+/* Version history: collapsed unless toggled or an entry is the URL's fragment. This is
+   not a <details> element because that does not open on a fragment in every browser. */
+.history {
+  margin-top: 2rem;
+}
+.history .toggle {
+  position: absolute;
+  opacity: 0;
+}
+.history label {
+  display: block;
+  cursor: pointer;
+}
+.history label h2::before {
+  content: '\25B6\00a0';
+  font-size: 0.8em;
+}
+.history .toggle:checked + label h2::before,
+.history:has(:target) label h2::before {
+  content: '\25BC\00a0';
+}
+.history .toggle:focus-visible + label {
+  outline: 2px solid var(--link);
+}
+.history .entries {
+  display: none;
+  padding-left: 1.25rem;
+}
+.history .toggle:checked ~ .entries,
+.history:has(:target) .entries {
+  display: block;
+}
+.entries li {
+  margin: 0.75rem 0;
+  padding: 0.25rem 0.5rem;
+  border-left: 3px solid var(--line);
+}
+.entries li:target {
+  background: var(--accent);
+  border-left-color: var(--link);
+}
+.entries .note {
+  display: none;
+  margin: 0.25rem 0 0;
+}
+.entries li:target .note {
+  display: block;
+}
+.entries li.old:target {
+  border-left-color: var(--warn-line);
+  background: var(--warn-bg);
+}

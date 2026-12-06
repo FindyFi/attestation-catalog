@@ -1,0 +1,188 @@
+// Renders the catalogue's static pages: pure functions from a catalogue to HTML strings.
+// No JavaScript and no external resources in the output (one inline-free stylesheet,
+// catalogue.css, written next to the pages).
+import { anchorFor, chainOf, latestOf } from '../catalogue.js';
+
+export const esc = (value) =>
+  String(value).replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  );
+
+// A link to a URL the maintainers published; anything but http(s) is shown as text.
+const external = (url, text = url) =>
+  /^https?:\/\//i.test(url) ? `<a href="${esc(url)}">${esc(text)}</a>` : esc(text);
+
+const pageName = (record) => `${encodeURIComponent(record.slug)}.html`;
+const typeHref = (record, from) => `${from === 'index' ? 'types/' : ''}${pageName(record)}`;
+const recordHref = (record) => `/v1/schemas/${encodeURIComponent(record.schemaMeta.id)}`;
+const isSuperseded = (record) => record.supersededBy !== undefined;
+
+// The first Type Metadata (display) entry in English, else the first one.
+function display(record) {
+  for (const schema of record.schemas ?? []) {
+    const entries = schema.display ?? [];
+    const entry = entries.find((d) => /^en(-|$)/i.test(d.locale ?? '')) ?? entries[0];
+    if (entry) return { name: entry.name ?? schema.name, description: entry.description };
+  }
+  const schema = record.schemas?.[0];
+  return { name: schema?.name ?? record.slug, description: schema?.description };
+}
+
+export const nameOf = (record) => display(record).name ?? record.slug;
+export const statusOf = (record) => (/^0\./.test(record.schemaMeta.version) ? 'Draft' : 'Accepted');
+
+const layout = ({ title, root, body }) => `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<link rel="stylesheet" href="${root}catalogue.css">
+</head>
+<body>
+<header class="site"><a href="${root}index.html">Attestation catalogue</a></header>
+<main>
+${body}
+</main>
+<footer>Records follow EC TS11 v1.0.1. Each record is also available as a signed
+JSON response; see the links on this page.</footer>
+</body>
+</html>
+`;
+
+export function renderIndex(catalogue) {
+  const current = catalogue.records.filter((r) => !isSuperseded(r));
+  const items = current
+    .map((record) => {
+      const { description } = display(record);
+      return `<li>
+<h2><a href="${typeHref(record, 'index')}">${esc(nameOf(record))}</a></h2>
+<p class="meta"><span class="status ${statusOf(record).toLowerCase()}">${statusOf(record)}</span> version ${esc(record.schemaMeta.version)}</p>
+${description ? `<p>${esc(description)}</p>` : ''}
+</li>`;
+    })
+    .join('\n');
+  const body = `<h1>Attestation catalogue</h1>
+<p>The attestation types registered in this catalogue, with the schema and rulebook each
+type's maintainer publishes. Superseded versions are listed on the page of their type.</p>
+<p>For software: <a href="/v1/schemas">the signed API</a>,
+<a href="/.well-known/jwks.json">the signing keys (JWKS)</a> and
+<a href="/openapi.yml">the API description (OpenAPI)</a>.</p>
+${current.length ? `<ul class="types">\n${items}\n</ul>` : '<p>No attestation types are registered yet.</p>'}
+<p class="meta">Built ${esc(catalogue.generatedAt)}.</p>`;
+  return layout({ title: 'Attestation catalogue', root: '', body });
+}
+
+// The entries of the "Version history": one per schema URI of each record in the chain,
+// and one per older URL listed in a record. Each has the HTML id anchorFor(uri).
+function historyEntries(catalogue, record, latest) {
+  const seen = new Set();
+  const entries = [];
+  const add = (uri, entry) => {
+    const id = anchorFor(uri);
+    if (seen.has(id)) return;
+    seen.add(id);
+    entries.push({ id, uri, ...entry });
+  };
+  for (const r of chainOf(catalogue, record.schemaMeta.id)) {
+    for (const s of r.schemaMeta.schemaURIs) {
+      add(s.uri, {
+        label: `Version ${r.schemaMeta.version} (${s.formatIdentifier})`,
+        record: r,
+        superseded: isSuperseded(r),
+        since: r.since,
+        integrity: r.schemas?.find((x) => x.uri === s.uri)?.integrity,
+        own: r === record,
+      });
+    }
+  }
+  for (const r of chainOf(catalogue, record.schemaMeta.id)) {
+    for (const s of r.superseded ?? []) {
+      add(s.uri, {
+        label: 'Older version without a record',
+        record: r,
+        superseded: true,
+        integrity: s.integrity,
+      });
+    }
+  }
+  return entries.map((e) => ({ ...e, latest }));
+}
+
+function renderEntry(e) {
+  const latestLink = `<a href="${typeHref(e.latest, 'type')}">${esc(nameOf(e.latest))} ${esc(e.latest.schemaMeta.version)}</a>`;
+  const note = e.superseded
+    ? `<p class="note">Superseded${e.since ? ` on ${esc(e.since)}` : ''}; the current version is ${latestLink}.</p>`
+    : `<p class="note">This is the current version.</p>`;
+  const page = e.own ? ' (this page)' : '';
+  const record =
+    e.own || e.label.startsWith('Older')
+      ? ''
+      : ` <a href="${typeHref(e.record, 'type')}">Page of this version</a>.`;
+  return `<li id="${e.id}" class="${e.superseded ? 'old' : 'cur'}">
+<strong>${esc(e.label)}</strong>${page}
+<div class="uri">${external(e.uri)}</div>
+${e.integrity ? `<div class="meta">SHA-256 pin <code>${esc(e.integrity)}</code></div>` : ''}${record}
+${note}
+</li>`;
+}
+
+export function renderType(catalogue, record) {
+  const meta = record.schemaMeta;
+  const { name, description } = display(record);
+  const latest = latestOf(catalogue, meta.id) ?? record;
+  const superseded = isSuperseded(record);
+  const successor = superseded
+    ? catalogue.records.find((r) => r.schemaMeta.id === record.supersededBy)
+    : undefined;
+  const link = (r) =>
+    `<a href="${typeHref(r, 'type')}">${esc(nameOf(r))} ${esc(r.schemaMeta.version)}</a>`;
+  const notice = superseded
+    ? `<aside class="superseded" role="note"><strong>This version is superseded${record.since ? ` since ${esc(record.since)}` : ''}.</strong>
+${successor ? `Its successor is ${link(successor)}. ` : ''}${
+        !successor || successor !== latest ? `The latest version is ${link(latest)}.` : ''
+      }</aside>`
+    : '';
+  const schemas = meta.schemaURIs
+    .map((s) => {
+      const pin = record.schemas?.find((x) => x.uri === s.uri)?.integrity;
+      return `<li><code>${esc(s.formatIdentifier)}</code> ${external(s.uri)}${
+        pin ? `<br><span class="meta">SHA-256 pin <code>${esc(pin)}</code></span>` : ''
+      }</li>`;
+    })
+    .join('\n');
+  const authorities = meta.trustedAuthorities
+    .map((a) => `<li><code>${esc(a.frameworkType)}</code> ${external(a.value)}</li>`)
+    .join('\n');
+  const row = (term, def) => `<dt>${term}</dt>\n<dd>${def}</dd>`;
+  const entries = historyEntries(catalogue, record, latest);
+  const body = `<p class="crumb"><a href="../index.html">All types</a></p>
+${notice}
+<h1>${esc(name)}</h1>
+<p class="meta"><span class="status ${statusOf(record).toLowerCase()}">${statusOf(record)}</span> version ${esc(meta.version)}</p>
+${description ? `<p>${esc(description)}</p>` : ''}
+<dl>
+${row('SchemaMeta version', esc(meta.version))}
+${row('SchemaMeta id', `<code>${esc(meta.id)}</code>`)}
+${row('Rulebook', meta.rulebookURI ? external(meta.rulebookURI) : 'None')}
+${row('Formats', meta.supportedFormats.map((f) => `<code>${esc(f)}</code>`).join(', '))}
+${row('Level of security', `<code>${esc(meta.attestationLoS)}</code>`)}
+${row('Binding type', `<code>${esc(meta.bindingType)}</code>`)}
+${row('Trust framework', `<ul>\n${authorities}\n</ul>`)}
+${row('VCT (schema)', `<ul>\n${schemas}\n</ul>`)}
+${row('Signed record', `<a href="${recordHref(record)}">${esc(recordHref(record))}</a>`)}
+</dl>
+<section class="history">
+<input type="checkbox" id="history-toggle" class="toggle">
+<label for="history-toggle"><h2>Version history</h2></label>
+<ol class="entries">
+${entries.map(renderEntry).join('\n')}
+</ol>
+</section>`;
+  return layout({
+    title: `${name} ${meta.version} - Attestation catalogue`,
+    root: '../',
+    body,
+  });
+}

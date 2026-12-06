@@ -1,0 +1,150 @@
+{
+  "vct": "https://alennusperuste.todiste.fi/credentials/v3/PensionCredential",
+  "name": "Todistus Kelan eläkkeestä",
+  "description": "Todisteessa mainittu henkilö saa Kelan maksamaa eläkettä",
+  "display": [
+    {
+      "lang": "fi",
+      "locale": "fi",
+      "name": "Todistus Kelan eläkkeestä",
+      "description": "Todisteessa mainittu henkilö saa Kelan maksamaa eläkettä",
+      "rendering": {
+        "simple": {
+          "text_color": "#FFFFFF",
+          "background_color": "#003680",
+          "logo": {
+            "uri": "https://alennusperuste.todiste.fi/img/kela-logo-tunnus-rgb.png",
+            "alt_text": "Kela",
+            "uri#integrity": "sha256-aQSKVByDj24wb44xYS06HQ0gJEnmJQNGhljSw+oz8+s="
+          }
+        },
+        "svg_templates": [
+          {
+            "uri": "https://alennusperuste.todiste.fi/templates/svg/PensionCredential_v3_fi.svg",
+            "uri#integrity": "sha256-3ga0eds+BYW+46UmPkdFk4PxsoZ3wx5VL/j6HI3pYC8="
+          }
+        ]
+      }
+    },
+    {
+      "lang": "sv",
+      "locale": "sv",
+      "name": "Intyg om pension från Kela",
+      "description": "Mottagaren får pension från Kela",
+      "rendering": {
+        "simple": {
+          "text_color": "#FFFFFF",
+          "background_color": "#003680",
+          "logo": {
+            "uri": "https://alennusperuste.todiste.fi/img/kela-logo-tunnus-rgb.png",
+            "alt_text": "Kela",
+            "uri#integrity": "sha256-aQSKVByDj24wb44xYS06HQ0gJEnmJQNGhljSw+oz8+s="
+          }
+        },
+        "svg_templates": [
+          {
+            "uri": "https://alennusperuste.todiste.fi/templates/svg/PensionCredential_v3_sv.svg",
+            "uri#integrity": "sha256-qvGqxi3NY1qHioa0AXn0pVmUWaTAPepx52UilmW7XuQ="
+          }
+        ]
+      }
+    },
+    {
+      "lang": "en",
+      "locale": "en",
+      "name": "Kela Pension Credential",
+      "description": "The subject receives pension from Kela",
+      "rendering": {
+        "simple": {
+          "text_color": "#FFFFFF",
+          "background_color": "#003680",
+          "logo": {
+            "uri": "https://alennusperuste.todiste.fi/img/kela-logo-tunnus-rgb.png",
+            "alt_text": "Kela",
+            "uri#integrity": "sha256-aQSKVByDj24wb44xYS06HQ0gJEnmJQNGhljSw+oz8+s="
+          }
+        },
+        "svg_templates": [
+          {
+            "uri": "https://alennusperuste.todiste.fi/templates/svg/PensionCredential_v3_en.svg",
+            "uri#integrity": "sha256-QSS9FtRUKnmRicbo6VXCCU2CWDyPBtJKzKVEP6eP6HU="
+          }
+        ]
+      }
+    }
+  ],
+  "claims": [
+    {
+      "path": [
+        "Hetu"
+      ],
+      "display": [
+        {
+          "lang": "fi",
+          "locale": "fi",
+          "label": "Eläkkeensaajan henkilötunnus"
+        },
+        {
+          "lang": "sv",
+          "locale": "sv",
+          "label": "Pensionärens personbeteckning"
+        },
+        {
+          "lang": "en",
+          "locale": "en",
+          "label": "Pensioner's personal identity code"
+        }
+      ],
+      "svg_id": "hetu"
+    },
+    {
+      "path": [
+        "Voimassa"
+      ],
+      "display": [
+        {
+          "lang": "fi",
+          "locale": "fi",
+          "label": "Eläkepäätöksen voimassaolo"
+        },
+        {
+          "lang": "sv",
+          "locale": "sv",
+          "label": "Pensionsbeslutets giltighet"
+        },
+        {
+          "lang": "en",
+          "locale": "en",
+          "label": "Validity of the pension decision"
+        }
+      ],
+      "svg_id": "voimassa"
+    },
+    {
+      "path": [
+        "Muodostettu"
+      ],
+      "display": [
+        {
+          "lang": "fi",
+          "locale": "fi",
+          "label": "Todiste muodostettu",
+          "description": "Päivä, jolloin Kela myönsi digitaalisen todisteen."
+        },
+        {
+          "lang": "sv",
+          "locale": "sv",
+          "label": "Intyget skapat",
+          "description": "Datum då Kela utfärdade det digitala intyget."
+        },
+        {
+          "lang": "en",
+          "locale": "en",
+          "label": "Credential created",
+          "description": "The date when Kela issued the digital credential."
+        }
+      ],
+      "svg_id": "muodostettu"
+    }
+  ]
+}

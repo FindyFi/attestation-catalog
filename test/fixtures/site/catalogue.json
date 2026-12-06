@@ -43,7 +43,8 @@
         {
           "uri": "https://types.example.org/diploma/0/vct",
           "integrity": "sha256-CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk=",
-          "name": "Diploma"
+          "name": "Diploma",
+          "version": "v0"
         }
       ],
       "supersededBy": "22222222-2222-4222-8222-222222222222",
@@ -189,7 +190,7 @@
             {
               "locale": "fi",
               "name": "<script>alert(1)</script> & \"Tricky\"",
-              "description": "Ensimmäinen <b>kuvaus</b> & muuta"
+              "description": "Ensimm\u00e4inen <b>kuvaus</b> & muuta"
             }
           ]
         }

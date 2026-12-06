@@ -164,6 +164,19 @@ describe('site', () => {
     ]);
   });
 
+  it('labels an older URL with its version, or as an older version without one', () => {
+    const label = (uri) => {
+      const start = pages[CUR].indexOf(`<li id="${anchorFor(uri)}"`);
+      return pages[CUR].slice(start).match(/<strong>([^<]*)<\/strong>/)[1];
+    };
+    assert.equal(label(OLD_URL), 'Version v0');
+    assert.equal(label(OLD_URL_IN_CURRENT), 'Older version');
+    assert.equal(
+      label('https://types.example.org/diploma/2/vct.json'),
+      'Version 1.0.0 (dc+sd-jwt)',
+    );
+  });
+
   it('notes on an anchored entry that it is superseded and links to the current version', () => {
     const entry = (html, uri) => {
       const start = html.indexOf(`<li id="${anchorFor(uri)}"`);

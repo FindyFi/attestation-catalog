@@ -99,7 +99,8 @@ function historyEntries(catalogue, record, latest) {
     }
     for (const s of [...(r.superseded ?? [])].reverse()) {
       add(s.uri, {
-        label: 'Older version without a record',
+        label: s.version ? `Version ${s.version}` : 'Older version',
+        older: true,
         record: r,
         superseded: true,
         integrity: s.integrity,
@@ -116,9 +117,7 @@ function renderEntry(e) {
     : `<p class="note">This is the current version.</p>`;
   const page = e.own ? ' (this page)' : '';
   const record =
-    e.own || e.label.startsWith('Older')
-      ? ''
-      : ` <a href="${typeHref(e.record, 'type')}">Page of this version</a>.`;
+    e.own || e.older ? '' : ` <a href="${typeHref(e.record, 'type')}">Page of this version</a>.`;
   return `<li id="${e.id}" class="${e.superseded ? 'old' : 'cur'}">
 <strong>${esc(e.label)}</strong>${page}
 <div class="uri">${external(e.uri)}</div>

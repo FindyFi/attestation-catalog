@@ -1,0 +1,200 @@
+{
+  "generatedAt": "2026-12-06T12:00:00.000Z",
+  "records": [
+    {
+      "slug": "diploma-v1",
+      "registered": "2026-12-06",
+      "status": "superseded",
+      "schemaMeta": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "version": "0.9.0",
+        "rulebookURI": "https://openbadge.digicredential.eu/rulebooks/open-badge/0.1/rulebook-open-badge.html",
+        "trustedAuthorities": [
+          {
+            "frameworkType": "openid_federation",
+            "value": "https://findy.trustregistry.eu"
+          }
+        ],
+        "attestationLoS": "iso_18045_basic",
+        "bindingType": "none",
+        "supportedFormats": [
+          "dc+sd-jwt"
+        ],
+        "schemaURIs": [
+          {
+            "formatIdentifier": "dc+sd-jwt",
+            "uri": "https://types.example.org/diploma/1/vct.json"
+          }
+        ]
+      },
+      "source": {
+        "uri": "https://types.example.org/diploma-v1/schema-meta.json",
+        "integrity": "sha256-AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="
+      },
+      "schemas": [
+        {
+          "formatIdentifier": "dc+sd-jwt",
+          "uri": "https://types.example.org/diploma/1/vct.json",
+          "integrity": "sha256-AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=",
+          "name": "Diploma"
+        }
+      ],
+      "superseded": [
+        {
+          "uri": "https://types.example.org/diploma/0/vct",
+          "integrity": "sha256-CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk=",
+          "name": "Diploma"
+        }
+      ],
+      "supersededBy": "22222222-2222-4222-8222-222222222222",
+      "since": "2026-03-01"
+    },
+    {
+      "slug": "diploma-v2",
+      "registered": "2026-12-06",
+      "status": "superseded",
+      "schemaMeta": {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "version": "1.0.0",
+        "rulebookURI": "https://openbadge.digicredential.eu/rulebooks/open-badge/0.1/rulebook-open-badge.html",
+        "trustedAuthorities": [
+          {
+            "frameworkType": "openid_federation",
+            "value": "https://findy.trustregistry.eu"
+          }
+        ],
+        "attestationLoS": "iso_18045_basic",
+        "bindingType": "none",
+        "supportedFormats": [
+          "dc+sd-jwt"
+        ],
+        "schemaURIs": [
+          {
+            "formatIdentifier": "dc+sd-jwt",
+            "uri": "https://types.example.org/diploma/2/vct.json"
+          }
+        ]
+      },
+      "source": {
+        "uri": "https://types.example.org/diploma-v2/schema-meta.json",
+        "integrity": "sha256-AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI="
+      },
+      "schemas": [
+        {
+          "formatIdentifier": "dc+sd-jwt",
+          "uri": "https://types.example.org/diploma/2/vct.json",
+          "integrity": "sha256-AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM=",
+          "name": "Diploma"
+        }
+      ],
+      "superseded": [],
+      "supersededBy": "33333333-3333-4333-8333-333333333333",
+      "since": "2026-06-01"
+    },
+    {
+      "slug": "diploma",
+      "registered": "2026-12-06",
+      "status": "current",
+      "schemaMeta": {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "version": "1.1.0",
+        "rulebookURI": "https://openbadge.digicredential.eu/rulebooks/open-badge/0.1/rulebook-open-badge.html",
+        "trustedAuthorities": [
+          {
+            "frameworkType": "openid_federation",
+            "value": "https://findy.trustregistry.eu"
+          }
+        ],
+        "attestationLoS": "iso_18045_basic",
+        "bindingType": "none",
+        "supportedFormats": [
+          "dc+sd-jwt"
+        ],
+        "schemaURIs": [
+          {
+            "formatIdentifier": "dc+sd-jwt",
+            "uri": "https://types.example.org/diploma/3/vct.json"
+          }
+        ]
+      },
+      "source": {
+        "uri": "https://types.example.org/diploma/schema-meta.json",
+        "integrity": "sha256-AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM="
+      },
+      "schemas": [
+        {
+          "formatIdentifier": "dc+sd-jwt",
+          "uri": "https://types.example.org/diploma/3/vct.json",
+          "integrity": "sha256-BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=",
+          "name": "Diploma",
+          "display": [
+            {
+              "locale": "fi",
+              "name": "Tutkinto",
+              "description": "Suomeksi"
+            },
+            {
+              "locale": "en",
+              "name": "Diploma",
+              "description": "A degree certificate."
+            }
+          ]
+        }
+      ],
+      "superseded": [
+        {
+          "uri": "https://types.example.org/diploma/old/vct#frag",
+          "integrity": "sha256-CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=",
+          "name": "Diploma"
+        }
+      ]
+    },
+    {
+      "slug": "tricky",
+      "registered": "2026-12-06",
+      "status": "current",
+      "schemaMeta": {
+        "id": "44444444-4444-4444-8444-444444444444",
+        "version": "0.2.0",
+        "rulebookURI": "https://openbadge.digicredential.eu/rulebooks/open-badge/0.1/rulebook-open-badge.html",
+        "trustedAuthorities": [
+          {
+            "frameworkType": "openid_federation",
+            "value": "https://findy.trustregistry.eu"
+          }
+        ],
+        "attestationLoS": "iso_18045_basic",
+        "bindingType": "none",
+        "supportedFormats": [
+          "dc+sd-jwt"
+        ],
+        "schemaURIs": [
+          {
+            "formatIdentifier": "dc+sd-jwt",
+            "uri": "https://types.example.org/tricky/vct.json"
+          }
+        ]
+      },
+      "source": {
+        "uri": "https://types.example.org/tricky/schema-meta.json",
+        "integrity": "sha256-BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ="
+      },
+      "schemas": [
+        {
+          "formatIdentifier": "dc+sd-jwt",
+          "uri": "https://types.example.org/tricky/vct.json",
+          "integrity": "sha256-BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU=",
+          "name": "Fallback",
+          "display": [
+            {
+              "locale": "fi",
+              "name": "<script>alert(1)</script> & \"Tricky\"",
+              "description": "Ensimmäinen <b>kuvaus</b> & muuta"
+            }
+          ]
+        }
+      ],
+      "superseded": []
+    }
+  ]
+}

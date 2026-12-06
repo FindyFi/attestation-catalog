@@ -37,8 +37,8 @@ npm run keygen            # once; writes keys/dev-signing-key.jwk
 CATALOG_SIGNING_KEY=keys/dev-signing-key.jwk npm start
 ```
 
-Then open <http://localhost:3000/> and `curl localhost:3000/v1/schemas`. Use another
-`PORT` if 3000 is taken.
+Then open <http://localhost:2282/> and `curl localhost:2282/v1/schemas`. The default port is
+2282; use another `PORT` if it is taken.
 
 ## Show it to the user
 

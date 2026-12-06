@@ -1,0 +1,382 @@
+{
+  "vct": "https://ips.digicredential.eu/credentials/1.0.0/PatientSummary.json",
+  "name": "Patient Summary",
+  "description": "An International Patient Summary (HL7 FHIR IPS, ISO 27269) as an IETF SD-JWT VC. fullData is the whole IPS document Bundle, serialised as a JSON string, so that it reaches the Relying Party byte for byte as the issuer produced it. Each IPS section is also a claim of its own, named by the section's LOINC code, so that it can be disclosed on its own. subject is the FHIR Patient resource, also serialised as a JSON string; name, given_name, family_name and birthdate repeat the patient's name and date of birth as in OpenID Connect.",
+  "display": [
+    {
+      "locale": "en",
+      "name": "Patient Summary",
+      "description": "International Patient Summary: essential health information for unplanned or cross-border care.",
+      "rendering": {
+        "simple": {
+          "logo": {
+            "uri": "https://ips.digicredential.eu/img/ips.png",
+            "uri#integrity": "sha256-bslFXC+gPn4HMhhhM4khOIW11efItFgQ4/B6WcBHsP0=",
+            "alt_text": "International Patient Summary logo"
+          },
+          "background_color": "#87c9fb",
+          "text_color": "#FFFFFF"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://ips.digicredential.eu/templates/svg/PatientSummary_1.0.0.svg",
+            "uri#integrity": "sha256-cWeaLouJyezl4CeMFE4zbm/eGj7AwIFgjwKObsRnMZw=",
+            "properties": {
+              "orientation": "landscape",
+              "color_scheme": "light"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "claims": [
+    {
+      "path": [
+        "name"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Patient"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "given_name"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Given names"
+        }
+      ],
+      "sd": "always",
+      "svg_id": "given_name"
+    },
+    {
+      "path": [
+        "family_name"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Family name"
+        }
+      ],
+      "sd": "always",
+      "svg_id": "family_name"
+    },
+    {
+      "path": [
+        "birthdate"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Date of birth"
+        }
+      ],
+      "sd": "always",
+      "svg_id": "birthdate"
+    },
+    {
+      "path": [
+        "subject"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Patient details"
+        }
+      ],
+      "sd": "always",
+      "mandatory": true
+    },
+    {
+      "path": [
+        "title"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Title"
+        }
+      ],
+      "sd": "allowed",
+      "svg_id": "title"
+    },
+    {
+      "path": [
+        "date"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Summary date"
+        }
+      ],
+      "sd": "allowed",
+      "svg_id": "date",
+      "mandatory": true
+    },
+    {
+      "path": [
+        "author"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Author"
+        }
+      ],
+      "sd": "allowed"
+    },
+    {
+      "path": [
+        "identifier"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Summary identifier"
+        }
+      ],
+      "sd": "allowed"
+    },
+    {
+      "path": [
+        "event"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Documented care"
+        }
+      ],
+      "sd": "allowed"
+    },
+    {
+      "path": [
+        "text"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Summary text"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "11450-4"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Problems"
+        }
+      ],
+      "sd": "always",
+      "mandatory": true
+    },
+    {
+      "path": [
+        "48765-2"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Allergies and Intolerances"
+        }
+      ],
+      "sd": "always",
+      "mandatory": true
+    },
+    {
+      "path": [
+        "10160-0"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Medication Summary"
+        }
+      ],
+      "sd": "always",
+      "mandatory": true
+    },
+    {
+      "path": [
+        "11369-6"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Immunizations"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "30954-2"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Results"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "47519-4"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "History of Procedures"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "46264-8"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Medical Devices"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "42348-3"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Advance Directives"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "104605-1"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Alerts"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "47420-5"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Functional Status"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "11348-0"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "History of Past Problems"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "10162-6"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "History of Pregnancy"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "81338-6"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Patient Story"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "18776-5"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Plan of Care"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "29762-2"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Social History"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "8716-3"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Vital Signs"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "fullData"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Full patient summary"
+        }
+      ],
+      "sd": "always",
+      "mandatory": true
+    }
+  ]
+}

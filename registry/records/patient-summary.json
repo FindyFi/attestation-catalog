@@ -1,0 +1,12 @@
+{
+  "id": "db9578a5-ce26-48e2-a84e-26c5321a259b",
+  "registered": "2026-12-06",
+  "schemaMeta": {
+    "uri": "https://ips.digicredential.eu/rulebooks/patient-summary/0.1/schema-meta.json",
+    "integrity": "sha256-z5h72krjvkcY6xYC6F2Dbzg8dez1Bu565BqbXu9EISY="
+  },
+  "schemas": {
+    "https://ips.digicredential.eu/credentials/1.0.0/PatientSummary.json": "sha256-fcNBiR8vLcK66yOzmkeWssM0J95IhQb7D1bzcLO9IVE="
+  },
+  "superseded": {}
+}

@@ -1,9 +1,12 @@
-// Checks src/signing.js: the signer and the JWKS.
+// Checks src/signing.js (signer and JWKS) and scripts/keygen.js.
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 
 import {
   calculateJwkThumbprint,
@@ -15,6 +18,9 @@ import {
 } from 'jose';
 
 import { loadSigner } from '../src/signing.js';
+
+const run = promisify(execFile);
+const keygen = fileURLToPath(new URL('../scripts/keygen.js', import.meta.url));
 
 const newJwk = async (alg = 'ES256', options = {}) => {
   const { privateKey, publicKey } = await generateKeyPair(alg, { extractable: true, ...options });
@@ -117,5 +123,25 @@ describe('loadSigner', () => {
       );
       for (const d of [key.priv.d, next.priv.d]) assert.ok(!err.message.includes(d));
     }
+  });
+});
+
+describe('scripts/keygen.js', () => {
+  it('writes a usable private JWK with mode 0600 and prints the public JWK', async () => {
+    const path = join(dir, 'nested', 'dev-signing-key.jwk');
+    const { stdout } = await run(process.execPath, [keygen, path]);
+    assert.equal((await stat(path)).mode & 0o777, 0o600);
+    const printed = JSON.parse(stdout);
+    assert.ok(!('d' in printed));
+    const signer = await loadSigner({ key: path });
+    assert.deepEqual(printed, signer.jwks.keys[0]);
+    assert.ok('d' in JSON.parse(await readFile(path, 'utf8')));
+  });
+
+  it('refuses to overwrite an existing file', async () => {
+    const path = join(dir, 'existing.jwk');
+    await writeFile(path, 'keep me');
+    await assert.rejects(run(process.execPath, [keygen, path]), /not overwriting/);
+    assert.equal(await readFile(path, 'utf8'), 'keep me');
   });
 });

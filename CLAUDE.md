@@ -38,7 +38,8 @@ CATALOG_SIGNING_KEY=keys/dev-signing-key.jwk npm start
 ```
 
 Then open <http://localhost:2282/> and `curl localhost:2282/v1/schemas`. The default port is
-2282; use another `PORT` if it is taken.
+2282; use another `PORT` if it is taken. To read a signed response:
+`curl -s localhost:2282/v1/schemas | npm run -s decode` prints its header and payload as JSON.
 
 ## Show it to the user
 
@@ -49,7 +50,7 @@ response, a header. When the work is done and its checks pass:
    running.
 2. Give the user the links and commands to try it themselves, with one line each on
    what to look at. For a signed response, include a command that shows the decoded
-   payload, not only the raw JWS.
+   payload, not only the raw JWS: `curl -s <url> | npm run -s decode`.
 3. Say how to stop it. Stop it yourself once the work is merged or dropped.
 
 ## Rules

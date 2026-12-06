@@ -14,6 +14,7 @@
     "build:site": "node src/site/build.js",
     "start": "node src/server.js",
     "keygen": "node scripts/keygen.js",
+    "decode": "node scripts/decode.js",
     "test": "node --test",
     "lint": "eslint . && prettier --check ."
   },

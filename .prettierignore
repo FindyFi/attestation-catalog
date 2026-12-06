@@ -5,3 +5,5 @@ notes/
 package-lock.json
 # Byte-exact copies of published files: their hashes matter.
 test/fixtures/
+# Byte-exact copies of registered files: their hashes matter.
+registry/snapshots/

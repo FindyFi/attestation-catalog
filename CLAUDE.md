@@ -2,8 +2,9 @@
 
 Findynet's catalogue of attestations, following EC TS11 v1.0.1 sections 4–5, served at
 `https://catalog.digicredential.eu` (not deployed yet): a JWS-signed read API and a
-human-readable view of the same records. The records (SchemaMeta) and their Attestation
-Rulebooks live in each type's own repository; this repository registers and pins them.
+human-readable view of the same records. Each type's maintainer publishes its SchemaMeta
+record, schema (VCT) and Attestation Rulebook at HTTPS URLs of their choosing; this
+repository registers those URLs and pins their content.
 
 ## Layout
 
@@ -36,11 +37,27 @@ CATALOG_SIGNING_KEY=keys/dev-signing-key.jwk npm start
 Then open <http://localhost:3000/> and `curl localhost:3000/v1/schemas`. Use another
 `PORT` if 3000 is taken.
 
+## Show it to the user
+
+Tests aren't the end of a change the user can see or call: a page, an endpoint, a
+response, a header. When the work is done and its checks pass:
+
+1. Start the service from your worktree on a free port (as under Try it) and leave it
+   running.
+2. Give the user the links and commands to try it themselves, with one line each on
+   what to look at. For a signed response, include a command that shows the decoded
+   payload, not only the raw JWS.
+3. Say how to stop it. Stop it yourself once the work is merged or dropped.
+
 ## Rules
 
 - Work in a worktree `.claude/worktrees/<n>-<slug>` on branch `<n>-<slug>` from `main`;
   merge with `git merge --no-ff`. Never push unless asked.
-- Never deploy, and never touch AWS or DNS, without asking.
+- The catalogue must work for any type from any maintainer. Don't assume GitHub, GitHub
+  Pages, a particular organisation, a repository layout or a site generator, and don't
+  assume anyone has a VCT or rulebook repository checked out. Tests read copies in
+  `test/fixtures/` or a local test server, never another checkout.
+- Never deploy, and never change servers, cloud resources or DNS, without asking.
 - Signing keys are secrets. `keys/` is ignored; never commit, print or log a private
   JWK.
 - Every change to API behaviour starts in `spec/openapi.yml`, and every departure from

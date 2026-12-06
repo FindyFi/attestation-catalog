@@ -5,9 +5,10 @@ _Specification of interfaces and formats for the catalogue of attributes and the
 catalogue of attestations_, sections 4 and 5. It will be served at
 `https://catalog.digicredential.eu`.
 
-It lists SD-JWT VC types that Findynet maintains. Each type has a human-readable
-Attestation Rulebook and a machine-readable `SchemaMeta` record, both kept in the type's
-own repository. The catalogue registers those records, checks them, and publishes them:
+It lists SD-JWT VC types. Each type has a human-readable Attestation Rulebook and a
+machine-readable `SchemaMeta` record, which the type's maintainer publishes at HTTPS
+URLs of their choosing. The catalogue registers those URLs, pins and checks their
+content, and publishes the records:
 
 - as a JWS-signed API (`GET /v1/schemas`, `GET /v1/schemas/{schemaId}`), described in
   [`spec/openapi.yml`](spec/openapi.yml);

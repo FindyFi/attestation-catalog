@@ -4,6 +4,7 @@
   "private": true,
   "description": "Findynet's catalogue of attestations (EC TS11): signed SchemaMeta API and a human-readable view",
   "type": "module",
+  "repository": "github:FindyFi/attestation-catalog",
   "engines": {
     "node": ">=24"
   },

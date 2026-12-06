@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Findynet catalogue of attestations
-  version: 0.1.0
+  version: 1.0.0
   summary: Read API of the catalogue of attestations, following EC TS11 v1.0.1.
   description: |
     The public read API of Findynet's catalogue of attestations. It follows EC TS11 v1.0.1,
@@ -41,9 +41,15 @@ info:
     **Caching.** Successful responses may be cached for 5 minutes and carry an `ETag`
     computed over the unsigned data, so `If-None-Match` gives 304 while the data is
     unchanged, even though each new signature differs.
+
+    **Versions.** The path carries the API's major version (`/v1`), and `info.version`
+    is its full SemVer version with the same major. Compatible changes, such as a new
+    optional parameter, raise the minor or patch version and keep the URLs. A breaking
+    change gets a new path (`/v2`) next to the old one. Each record's `version` is
+    separate: it is the SemVer version of that SchemaMeta record (TS11 section 4.3.1).
   contact:
     name: Findynet Cooperative
-    url: https://findy.fi
+    url: https://github.com/FindyFi/attestation-catalog/issues
 servers:
   - url: https://catalog.digicredential.eu/v1
     description: Production (not deployed yet)

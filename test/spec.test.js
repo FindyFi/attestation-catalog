@@ -83,6 +83,12 @@ describe('spec/openapi.yml', () => {
     );
   });
 
+  it("keeps the path's major version equal to info.version's", () => {
+    const [major] = openapi.info.version.split('.');
+    assert.match(openapi.info.version, /^\d+\.\d+\.\d+$/);
+    assert.ok(openapi.servers[0].url.endsWith(`/v${major}`));
+  });
+
   it("has Annex A.3's query parameters on GET /schemas", () => {
     const names = openapi.paths['/schemas'].get.parameters.map(
       (p) => openapi.components.parameters[p.$ref.split('/').pop()].name,

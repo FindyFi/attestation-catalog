@@ -1,0 +1,174 @@
+{
+  "vct": "https://alennusperuste.todiste.fi/credentials/v2/PensionCredential",
+  "name": "Todistus Kelan eläkkeestä",
+  "description": "Todisteessa mainittu henkilö saa Kelan maksamaa eläkettä",
+  "display": [
+    {
+      "lang": "fi",
+      "locale": "fi",
+      "name": "Todistus Kelan eläkkeestä",
+      "description": "Todisteessa mainittu henkilö saa Kelan maksamaa eläkettä",
+      "rendering": {
+        "simple": {
+          "text_color": "#0d0342",
+          "background_color": "#4ffaff",
+          "logo": {
+            "uri": "https://alennusperuste.todiste.fi/img/Logo_KelaFpa.png",
+            "alt_text": "Kela",
+            "uri#integrity": "sha256-95FiiHWPlmnbNHWlKxM16XwA+aC2vuWqsVumtS3lb0Y="
+          }
+        },
+        "svg_templates": [
+          {
+            "uri": "https://alennusperuste.todiste.fi/templates/svg/PensionCredential_v2_fi.svg",
+            "uri#integrity": "sha256-7GFX3SKi+cPdAY7N33p+XCmCk8avQQ4Bm9ae2a10NXg="
+          }
+        ]
+      }
+    },
+    {
+      "lang": "sv",
+      "locale": "sv",
+      "name": "Intyg om pension från Kela",
+      "description": "Mottagaren får pension från Kela",
+      "rendering": {
+        "simple": {
+          "text_color": "#0d0342",
+          "background_color": "#4ffaff",
+          "logo": {
+            "uri": "https://alennusperuste.todiste.fi/img/Logo_KelaFpa.png",
+            "alt_text": "Kela",
+            "uri#integrity": "sha256-95FiiHWPlmnbNHWlKxM16XwA+aC2vuWqsVumtS3lb0Y="
+          }
+        },
+        "svg_templates": [
+          {
+            "uri": "https://alennusperuste.todiste.fi/templates/svg/PensionCredential_v2_sv.svg",
+            "uri#integrity": "sha256-TXgVlgFGH1h1+ievhiAhrPPXEGFdVJMolUp+WotX/io="
+          }
+        ]
+      }
+    },
+    {
+      "lang": "en",
+      "locale": "en",
+      "name": "Kela Pension Credential",
+      "description": "The subject receives pension from Kela",
+      "rendering": {
+        "simple": {
+          "text_color": "#0d0342",
+          "background_color": "#4ffaff",
+          "logo": {
+            "uri": "https://alennusperuste.todiste.fi/img/Logo_KelaFpa.png",
+            "alt_text": "Kela",
+            "uri#integrity": "sha256-95FiiHWPlmnbNHWlKxM16XwA+aC2vuWqsVumtS3lb0Y="
+          }
+        },
+        "svg_templates": [
+          {
+            "uri": "https://alennusperuste.todiste.fi/templates/svg/PensionCredential_v2_en.svg",
+            "uri#integrity": "sha256-b4f9jc+f2w9EwePKP1i+enkXHpXTwoQmjx2CMRNakPY="
+          }
+        ]
+      }
+    }
+  ],
+  "claims": [
+    {
+      "path": ["Pension"],
+      "display": [
+        {
+          "lang": "fi",
+          "locale": "fi",
+          "label": "Eläke",
+          "description": "Eläkkeen tiedot"
+        },
+        {
+          "lang": "sv",
+          "locale": "sv",
+          "label": "Pension",
+          "description": "Pensionsinformation"
+        },
+        {
+          "lang": "en",
+          "locale": "en",
+          "label": "Pension",
+          "description": "Pension information"
+        }
+      ],
+      "mandatory": true
+    },
+    {
+      "path": ["Pension", "effectual"],
+      "display": [
+        {
+          "lang": "fi",
+          "locale": "fi",
+          "label": "Voimassa oleva",
+          "description": "Eläkepäätös on voimassa."
+        },
+        {
+          "lang": "sv",
+          "locale": "sv",
+          "label": "Gällande",
+          "description": "Pensionsbeslutet är giltigt."
+        },
+        {
+          "lang": "en",
+          "locale": "en",
+          "label": "Effectual",
+          "description": "The pension decision is effectual."
+        }
+      ],
+      "svg_id": "effectual"
+    },
+    {
+      "path": ["Person"],
+      "display": [
+        {
+          "lang": "fi",
+          "locale": "fi",
+          "label": "Henkilö",
+          "description": "Eläkkeensaajan tiedot."
+        },
+        {
+          "lang": "sv",
+          "locale": "sv",
+          "label": "Person",
+          "description": "Information om pensionsmottagaren."
+        },
+        {
+          "lang": "en",
+          "locale": "en",
+          "label": "Person",
+          "description": "Information about the pension recipient."
+        }
+      ],
+      "mandatory": true
+    },
+    {
+      "path": ["Person", "personal_administrative_number"],
+      "display": [
+        {
+          "lang": "fi",
+          "locale": "fi",
+          "label": "Henkilötunnus",
+          "description": "Eläkkeensaajan yksilöivä henkilötunnus."
+        },
+        {
+          "lang": "sv",
+          "locale": "sv",
+          "label": "Personbeteckning",
+          "description": "Pensionsmottagarens unika personbeteckning."
+        },
+        {
+          "lang": "en",
+          "locale": "en",
+          "label": "Person ID",
+          "description": "The unique personal identifier of the pension recipient."
+        }
+      ],
+      "svg_id": "hetu"
+    }
+  ]
+}

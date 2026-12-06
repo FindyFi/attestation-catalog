@@ -1,0 +1,394 @@
+{
+  "vct": "https://alennusperuste.todiste.fi/credentials/v1/PensionCredential",
+  "PensionCredential_SD_JWT_VC": {
+    "format": "dc+sd-jwt",
+    "cryptographic_binding_methods_supported": [
+      "did:web",
+      "did:jwk"
+    ],
+    "cryptographic_suites_supported": [
+      "ES256"
+    ],
+    "credential_signing_alg_values_supported": [
+      "ES256"
+    ],
+    "proof_types_supported": {
+      "jwt": {
+        "proof_signing_alg_values_supported": [
+          "ES256"
+        ]
+      }
+    },
+    "display": [
+      {
+        "name": "Eläkeläistodiste",
+        "description": "Todisteessa mainittu henkilö saa kansaneläkettä",
+        "background_color": "#4ffaff",
+        "text_color": "#0d0342",
+        "logo": {
+          "uri": "https://alennusperuste.todiste.fi/img/kela.png",
+          "alt_text": "Kela"
+        },
+        "rendering": {
+          "simple": {
+            "text_color": "#0d0342",
+            "background_color": "#4ffaff",
+            "logo": {
+              "uri": "https://alennusperuste.todiste.fi/img/kela.png",
+              "alt_text": "Kela",
+              "uri#integrity": "sha256-VCZ7YmL9KTYd04H0qa5Gke1zTPTKsQzpTyWmqS4bvy4="
+            }
+          },
+          "svg_template": {
+            "uri": "https://alennusperuste.todiste.fi/templates/svg/PensionCredential_v1_fi.svg",
+            "uri#integrity": "sha256-Ff84II5OwnmQ/9t2f+AoSE50C72n0OxI+yJW4s2PLH4="
+          }
+        }
+      },
+      {
+        "locale": "sv",
+        "name": "Pensionsintyg",
+        "description": "Mottagaren får folkpension",
+        "background_color": "#4ffaff",
+        "text_color": "#0d0342",
+        "logo": {
+          "uri": "https://alennusperuste.todiste.fi/img/kela.png",
+          "alt_text": "Kela"
+        },
+        "rendering": {
+          "simple": {
+            "text_color": "#0d0342",
+            "background_color": "#4ffaff",
+            "logo": {
+              "uri": "https://alennusperuste.todiste.fi/img/kela.png",
+              "alt_text": "Kela",
+              "uri#integrity": "sha256-VCZ7YmL9KTYd04H0qa5Gke1zTPTKsQzpTyWmqS4bvy4="
+            }
+          },
+          "svg_template": {
+            "uri": "https://alennusperuste.todiste.fi/templates/svg/PensionCredential_v1_sv.svg",
+            "uri#integrity": "sha256-tHPrNT0DRm9eGIcYumvkApQash60n2RvHyvAwt7BvKs="
+          }
+        }
+      },
+      {
+        "locale": "en",
+        "name": "Pension Credential",
+        "description": "The subject receives state pension in Finland",
+        "background_color": "#4ffaff",
+        "text_color": "#0d0342",
+        "logo": {
+          "uri": "https://alennusperuste.todiste.fi/img/kela.png",
+          "alt_text": "Kela"
+        },
+        "rendering": {
+          "simple": {
+            "text_color": "#0d0342",
+            "background_color": "#4ffaff",
+            "logo": {
+              "uri": "https://alennusperuste.todiste.fi/img/kela.png",
+              "alt_text": "Kela",
+              "uri#integrity": "sha256-VCZ7YmL9KTYd04H0qa5Gke1zTPTKsQzpTyWmqS4bvy4="
+            }
+          },
+          "svg_template": {
+            "uri": "https://alennusperuste.todiste.fi/templates/svg/PensionCredential_v1_en.svg",
+            "uri#integrity": "sha256-9y8LV2rq/SQ/RMvZYLh7j/QwiJ5AGKcjyeAfdCtScw0="
+          }
+        }
+      }
+    ],
+    "claims": [
+      {
+        "path": [
+          "Pension"
+        ],
+        "display": [
+          {
+            "lang": "fi",
+            "locale": "fi",
+            "label": "Eläke",
+            "description": "Eläkkeen tiedot"
+          },
+          {
+            "lang": "sv",
+            "locale": "sv",
+            "label": "Pension",
+            "description": "Pensionsinformation"
+          },
+          {
+            "lang": "en",
+            "locale": "en",
+            "label": "Pension",
+            "description": "Pension information"
+          }
+        ],
+        "mandatory": true
+      },
+      {
+        "path": [
+          "Pension",
+          "startDate"
+        ],
+        "display": [
+          {
+            "lang": "fi",
+            "locale": "fi",
+            "label": "Alkamispäivä",
+            "description": "Päivämäärä, jolloin eläke maksetaan edunsaajalle ensimmäisen kerran."
+          },
+          {
+            "lang": "sv",
+            "locale": "sv",
+            "label": "Startdatum",
+            "description": "Det datum då pensionen betalas ut för första gången."
+          },
+          {
+            "lang": "en",
+            "locale": "en",
+            "label": "Start Date",
+            "description": "The date when the pension is paid to the beneficiary for the first time."
+          }
+        ],
+        "mandatory": true,
+        "svg_id": "startdate"
+      },
+      {
+        "path": [
+          "Pension",
+          "endDate"
+        ],
+        "display": [
+          {
+            "lang": "fi",
+            "locale": "fi",
+            "label": "Päättymispäivä",
+            "description": "Viimeinen päivä, jolloin tilapäistä eläkettä maksetaan. Valinnainen. Esiintyy vain tilapäisillä eläkkeillä."
+          },
+          {
+            "lang": "sv",
+            "locale": "sv",
+            "label": "Slutdatum",
+            "description": "Det sista datumet då en tillfällig pension betalas ut. Valfritt. Finns endast för tillfälliga pensioner."
+          },
+          {
+            "lang": "en",
+            "locale": "en",
+            "label": "End Date",
+            "description": "The last date when a temporary pension benefit will be paid. Optional. Only exists for temporary pension benefits."
+          }
+        ]
+      },
+      {
+        "path": [
+          "Pension",
+          "provisional"
+        ],
+        "display": [
+          {
+            "lang": "fi",
+            "locale": "fi",
+            "label": "Väliaikainen",
+            "description": "Eläkepäätöstä ei ole vielä vahvistettu."
+          },
+          {
+            "lang": "sv",
+            "locale": "sv",
+            "label": "Tillfällig",
+            "description": "Beslutet om pensionering är ännu inte bekräftat.."
+          },
+          {
+            "lang": "en",
+            "locale": "en",
+            "label": "Provisional",
+            "description": "The pension decision is not confirmed yet."
+          }
+        ]
+      },
+      {
+        "path": [
+          "Pension",
+          "typeName"
+        ],
+        "display": [
+          {
+            "lang": "fi",
+            "locale": "fi",
+            "label": "Eläkelaji",
+            "description": "Eläkkeen tyyppi."
+          },
+          {
+            "lang": "sv",
+            "locale": "sv",
+            "label": "Pensionstyp",
+            "description": "Typ av pension."
+          },
+          {
+            "lang": "en",
+            "locale": "en",
+            "label": "Pension Type",
+            "description": "Type of the pension benefit."
+          }
+        ]
+      },
+      {
+        "path": [
+          "Pension",
+          "typeCode"
+        ],
+        "display": [
+          {
+            "lang": "fi",
+            "locale": "fi",
+            "label": "Eläkkeen koodi",
+            "description": "Eläkkeen tyypin lyhyt koodi."
+          },
+          {
+            "lang": "sv",
+            "locale": "sv",
+            "label": "Pensionskod",
+            "description": "Kort kod som representerar typen av pensionsförmån."
+          },
+          {
+            "lang": "en",
+            "locale": "en",
+            "label": "Pension Code",
+            "description": "Short code representing the type of the pension benefit."
+          }
+        ]
+      },
+      {
+        "path": [
+          "Person"
+        ],
+        "display": [
+          {
+            "lang": "fi",
+            "locale": "fi",
+            "label": "Henkilö",
+            "description": "Eläkkeensaajan tiedot."
+          },
+          {
+            "lang": "sv",
+            "locale": "sv",
+            "label": "Person",
+            "description": "Information om pensionsmottagaren."
+          },
+          {
+            "lang": "en",
+            "locale": "en",
+            "label": "Person",
+            "description": "Information about the pension recipient."
+          }
+        ],
+        "mandatory": true
+      },
+      {
+        "path": [
+          "Person",
+          "personal_administrative_number"
+        ],
+        "display": [
+          {
+            "lang": "fi",
+            "locale": "fi",
+            "label": "Henkilötunnus",
+            "description": "Eläkkeensaajan yksilöivä henkilötunnus."
+          },
+          {
+            "lang": "sv",
+            "locale": "sv",
+            "label": "Personbeteckning",
+            "description": "Pensionsmottagarens unika personbeteckning."
+          },
+          {
+            "lang": "en",
+            "locale": "en",
+            "label": "Person ID",
+            "description": "The unique personal identifier of the pension recipient."
+          }
+        ]
+      },
+      {
+        "path": [
+          "Person",
+          "birth_date"
+        ],
+        "display": [
+          {
+            "lang": "fi",
+            "locale": "fi",
+            "label": "Syntymäaika",
+            "description": "Eläkkeensaajan syntymäaika."
+          },
+          {
+            "lang": "sv",
+            "locale": "sv",
+            "label": "Födelsedatum",
+            "description": "Pensionsmottagarens födelsedatum."
+          },
+          {
+            "lang": "en",
+            "locale": "en",
+            "label": "Birth Date",
+            "description": "The birth date of the pension recipient."
+          }
+        ]
+      },
+      {
+        "path": [
+          "Person",
+          "family_name"
+        ],
+        "display": [
+          {
+            "lang": "fi",
+            "locale": "fi",
+            "label": "Sukunimi",
+            "description": "Eläkkeensaajan sukunimi."
+          },
+          {
+            "lang": "sv",
+            "locale": "sv",
+            "label": "Efternamn",
+            "description": "Pensionsmottagarens efternamn."
+          },
+          {
+            "lang": "en",
+            "locale": "en",
+            "label": "Last Name",
+            "description": "The last name of the pension recipient."
+          }
+        ],
+        "svg_id": "lastname"
+      },
+      {
+        "path": [
+          "Person",
+          "given_name"
+        ],
+        "display": [
+          {
+            "lang": "fi",
+            "locale": "fi",
+            "label": "Etunimi",
+            "description": "Eläkkeensaajan etunimi."
+          },
+          {
+            "lang": "sv",
+            "locale": "sv",
+            "label": "Förnamn",
+            "description": "Pensionsmottagarens förnamn."
+          },
+          {
+            "lang": "en",
+            "locale": "en",
+            "label": "First Name",
+            "description": "The first name of the pension recipient."
+          }
+        ],
+        "svg_id": "firstname"
+      }
+    ]
+  }
+}

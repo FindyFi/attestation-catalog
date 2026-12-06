@@ -73,9 +73,9 @@ const registryRecord = (files, meta = URLS.meta) => {
     schemaMeta: { uri: meta, integrity: pin(bytes(meta)) },
     schemas: Object.fromEntries(schemaMeta.schemaURIs.map((s) => [s.uri, pin(bytes(s.uri))])),
     superseded: {
-      [URLS.v1]: pin(bytes(URLS.v1)),
-      [URLS.v2]: pin(bytes(URLS.v2)),
-      [URLS.v3]: pin(bytes(URLS.v3)),
+      [URLS.v1]: { integrity: pin(bytes(URLS.v1)), version: 'v1' },
+      [URLS.v2]: { integrity: pin(bytes(URLS.v2)), version: 'v2' },
+      [URLS.v3]: { integrity: pin(bytes(URLS.v3)), version: 'v3' },
     },
   };
 };
@@ -196,9 +196,9 @@ describe('build', () => {
       },
     ]);
     assert.deepEqual(record.superseded, [
-      { uri: URLS.v1, integrity: pin(FILES[URLS.v1]), name: 'Open Badge' },
-      { uri: URLS.v2, integrity: pin(FILES[URLS.v2]), name: 'Open Badge' },
-      { uri: URLS.v3, integrity: pin(FILES[URLS.v3]), name: 'Open Badge' },
+      { uri: URLS.v1, integrity: pin(FILES[URLS.v1]), version: 'v1', name: 'Open Badge' },
+      { uri: URLS.v2, integrity: pin(FILES[URLS.v2]), version: 'v2', name: 'Open Badge' },
+      { uri: URLS.v3, integrity: pin(FILES[URLS.v3]), version: 'v3', name: 'Open Badge' },
     ]);
     assert.ok(s.asked.includes(URLS.rulebook));
     assert.deepEqual(s.warnings, []);
@@ -616,6 +616,18 @@ describe('versions', () => {
     assert.ok(s.warnings.some((w) => w.includes(URLS.rulebook) && /HTTP 404/.test(w)));
   });
 
+  it('copies the optional version of a superseded URL, and takes a plain pin without one', async (t) => {
+    const s = await scenario(t, {
+      record: (r) => (r.superseded[URLS.v2] = pin(FILES[URLS.v2])),
+    });
+    const [record] = (await s.run()).records;
+    assert.deepEqual(
+      record.superseded.map((x) => x.version),
+      ['v1', undefined, 'v3'],
+    );
+    assert.ok(!('version' in record.superseded[1]));
+  });
+
   it('warns and uses the snapshot when a superseded URL changed or is gone', async (t) => {
     const s = await scenario(t, {
       files: (f) => {
@@ -626,9 +638,9 @@ describe('versions', () => {
     });
     const [record] = (await s.run()).records;
     assert.deepEqual(record.superseded, [
-      { uri: URLS.v1, integrity: pin(FILES[URLS.v1]), name: 'Open Badge' },
-      { uri: URLS.v2, integrity: pin(FILES[URLS.v2]), name: 'Open Badge' },
-      { uri: URLS.v3, integrity: pin(FILES[URLS.v3]), name: 'Open Badge' },
+      { uri: URLS.v1, integrity: pin(FILES[URLS.v1]), version: 'v1', name: 'Open Badge' },
+      { uri: URLS.v2, integrity: pin(FILES[URLS.v2]), version: 'v2', name: 'Open Badge' },
+      { uri: URLS.v3, integrity: pin(FILES[URLS.v3]), version: 'v3', name: 'Open Badge' },
     ]);
     assert.equal(s.warnings.length, 2, s.warnings.join('\n'));
     assert.ok(s.warnings.some((w) => w.includes(URLS.v1) && /does not match its pin/.test(w)));
@@ -636,6 +648,19 @@ describe('versions', () => {
   });
 
   describe('fails', () => {
+    for (const [name, version] of [
+      ['empty', ''],
+      ['not a string', 3],
+    ]) {
+      it(`when the version of a superseded URL is ${name}`, async (t) => {
+        const s = await scenario(t, {
+          record: (r) => (r.superseded[URLS.v1] = { integrity: pin(FILES[URLS.v1]), version }),
+        });
+        const errors = await failures(s);
+        assertOneFailure(errors, /^open-badge: /, /not a valid registry record/, /version/);
+      });
+    }
+
     it('when supersededBy is not a registered record', async (t) => {
       const unknown = 'cccccccc-0000-4000-8000-000000000000';
       const errors = await failures(await scenario(t, { record: supersede(unknown) }));
@@ -696,7 +721,7 @@ describe('writeSnapshots', () => {
     const written = await writeSnapshots('open-badge', { registry: s.registry, fetch: s.fetch });
     const record = registryRecord(FILES);
     const pins = [record.schemaMeta.integrity, ...Object.values(record.schemas)];
-    pins.push(...Object.values(record.superseded));
+    pins.push(...Object.values(record.superseded).map((v) => v.integrity));
     assert.deepEqual(
       written.map((w) => w.written),
       [true, true, true, true, true],

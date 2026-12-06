@@ -22,6 +22,19 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const PIN = { type: 'string', pattern: '^sha256-[A-Za-z0-9+/]{43}=$' };
 const HTTPS_URI = { type: 'string', format: 'uri', pattern: '^https://' };
 const PINS = { type: 'object', propertyNames: HTTPS_URI, additionalProperties: PIN };
+// A superseded URL: its pin, or { integrity, version } with the maintainer's own name for
+// that version (such as "v1"), which the site shows.
+const SUPERSEDED = {
+  oneOf: [
+    PIN,
+    {
+      type: 'object',
+      properties: { integrity: PIN, version: { type: 'string', minLength: 1 } },
+      required: ['integrity'],
+      additionalProperties: false,
+    },
+  ],
+};
 const DATE = { type: 'string', format: 'date' };
 
 const registryRecordErrors = validator({
@@ -38,7 +51,7 @@ const registryRecordErrors = validator({
       additionalProperties: false,
     },
     schemas: { ...PINS, minProperties: 1 },
-    superseded: PINS,
+    superseded: { type: 'object', propertyNames: HTTPS_URI, additionalProperties: SUPERSEDED },
   },
   required: ['id', 'registered', 'schemaMeta', 'schemas'],
   dependentRequired: { supersededBy: ['since'], since: ['supersededBy'] },
@@ -46,6 +59,21 @@ const registryRecordErrors = validator({
 });
 
 const trustAnchorsErrors = validator({ type: 'array', items: HTTPS_URI, minItems: 1 });
+
+// The older URLs of a registry record as [uri, integrity, version?].
+const supersededOf = (registered) =>
+  Object.entries(registered.superseded ?? {}).map(([uri, v]) =>
+    typeof v === 'string' ? [uri, v] : [uri, v.integrity, v.version],
+  );
+
+// `pins` (uri to pin) as registry entries, keeping the versions `registered` names.
+const withVersions = (pins, registered) =>
+  Object.fromEntries(
+    Object.entries(pins).map(([uri, integrity]) => {
+      const version = registered.superseded?.[uri]?.version;
+      return [uri, version === undefined ? integrity : { integrity, version }];
+    }),
+  );
 
 export class BuildError extends Error {
   constructor(errors) {
@@ -310,10 +338,15 @@ async function checkRecord(slug, registered, anchors, context) {
   );
 
   const supersededUris = await Promise.all(
-    Object.entries(registered.superseded ?? {}).map(([uri, expected]) =>
+    supersededOf(registered).map(([uri, expected, version]) =>
       attempt(uri, async () => {
         const { metadata, integrity } = await getTypeMetadata(uri, expected, lenient);
-        return { uri, integrity, ...pick(metadata, ['name']) };
+        return {
+          uri,
+          integrity,
+          ...(version === undefined ? {} : { version }),
+          ...pick(metadata, ['name']),
+        };
       }),
     ),
   );
@@ -495,7 +528,10 @@ export async function currentPins(
     ...pick(registered, ['supersededBy', 'since']),
     schemaMeta: { uri: source, integrity: schemaMeta.integrity },
     schemas: await pinsOf(schemaURIs.map((s) => s.uri)),
-    superseded: await pinsOf(Object.keys(registered.superseded ?? {})),
+    superseded: await withVersions(
+      await pinsOf(supersededOf(registered).map(([u]) => u)),
+      registered,
+    ),
   };
 }
 
@@ -527,7 +563,7 @@ export async function writeSnapshots(
   const pins = [
     [registered.schemaMeta.uri, registered.schemaMeta.integrity],
     ...Object.entries(registered.schemas),
-    ...Object.entries(registered.superseded ?? {}),
+    ...supersededOf(registered).map(([uri, integrity]) => [uri, integrity]),
   ];
   const options = { fetch, timeoutMs, warn };
   const errors = [];

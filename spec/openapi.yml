@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Findynet catalogue of attestations
-  version: 1.0.0
+  version: 1.1.0
   summary: Read API of the catalogue of attestations, following EC TS11 v1.0.1.
   description: |
     The public read API of Findynet's catalogue of attestations. It follows EC TS11 v1.0.1,
@@ -24,6 +24,16 @@ info:
     **Signatures.** Successful responses are compact JWS (`application/jwt`) signed with
     ES256. The JOSE header is `{alg, typ: "JWT", kid}`. The public keys are at
     `/.well-known/jwks.json`, which the `x-jku-url` response header also names.
+
+    **OpenID Federation.** The catalogue is an OpenID Federation 1.0 entity whose Entity
+    Identifier is its base URL, the `iss` of every payload. Its entity configuration at
+    `/.well-known/openid-federation` names its trust anchor in `authority_hints` and
+    carries the same keys in `metadata.attestation_catalog.jwks`. A verifier that trusts
+    the trust anchor can resolve the catalogue there and get the keys through a trust
+    chain instead of trusting `x-jku-url`. No standard entity type exists for a catalogue
+    of attestations, so the metadata uses its own, `attestation_catalog`. The entity
+    configuration is signed with a separate federation key, the one the trust anchor
+    pins, so the response keys can rotate without a change at the trust anchor.
 
     **Queries.** Parameter names are matched without regard to case, so the lowercase names
     of TS11 section 5.3.1 work too, and `supportedformat` is accepted for `supportedFormats`.
@@ -75,6 +85,8 @@ tags:
     description: Machine-readable attestation schemas (SchemaMeta records)
   - name: Keys
     description: Keys that verify the signed responses
+  - name: Federation
+    description: The catalogue as an OpenID Federation entity
 
 paths:
   /schemas:
@@ -261,6 +273,36 @@ paths:
             application/jwk-set+json:
               schema:
                 $ref: '#/components/schemas/JWKS'
+
+  /.well-known/openid-federation:
+    servers:
+      - url: https://catalog.digicredential.eu
+    get:
+      tags: [Federation]
+      summary: Entity configuration
+      description: |
+        The catalogue's OpenID Federation 1.0 entity configuration: a JWS whose header is
+        `{alg: "ES256", typ: "entity-statement+jwt", kid}` and whose payload is an
+        `EntityConfigurationPayload`. It is self-signed with the federation key in `jwks`,
+        which the catalogue's superiors pin in their subordinate statements. It is valid
+        for 24 hours and signed again every hour. HEAD is also supported. 404 where the
+        deployment has no federation configured.
+      operationId: getEntityConfiguration
+      responses:
+        '200':
+          description: |
+            A JWS in compact serialisation. Its payload is an `EntityConfigurationPayload`.
+          headers:
+            Cache-Control:
+              description: '`public, max-age=3600`'
+              schema:
+                type: string
+          content:
+            application/entity-statement+jwt:
+              schema:
+                type: string
+        '404':
+          description: No federation is configured for this deployment.
 
 components:
   parameters:
@@ -621,6 +663,61 @@ components:
         detail:
           type: string
 
+    EntityConfigurationPayload:
+      title: EntityConfigurationPayload
+      description: |
+        The claims of an entity configuration (OpenID Federation 1.0 section 3). Other
+        members of `federation_entity` come from the deployment's configuration.
+      type: object
+      properties:
+        iss:
+          type: string
+          format: uri
+          description: The catalogue's Entity Identifier, its base URL.
+        sub:
+          type: string
+          format: uri
+          description: The same as `iss`.
+        iat:
+          type: integer
+        exp:
+          type: integer
+          description: '`iat` plus 86400.'
+        jwks:
+          $ref: '#/components/schemas/JWKS'
+          description: The federation key that signs this statement.
+        authority_hints:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uri
+          description: The Entity Identifiers of the catalogue's superiors.
+        metadata:
+          type: object
+          properties:
+            federation_entity:
+              type: object
+              description: Organisation information, such as `organization_name` and
+                `contacts`.
+            attestation_catalog:
+              type: object
+              properties:
+                schemas_endpoint:
+                  type: string
+                  format: uri
+                  description: '`GET /schemas` of this API.'
+                openapi_uri:
+                  type: string
+                  format: uri
+                  description: This document.
+                jwks:
+                  $ref: '#/components/schemas/JWKS'
+                  description: The keys that verify the API's responses, as at
+                    `/.well-known/jwks.json`.
+              required: [schemas_endpoint, openapi_uri, jwks]
+          required: [attestation_catalog]
+      required: [iss, sub, iat, exp, jwks, authority_hints, metadata]
     JWKS:
       title: JWKS
       type: object

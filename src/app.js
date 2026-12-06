@@ -1,5 +1,6 @@
 // The catalogue's HTTP API (spec/openapi.yml): signed SchemaMeta records at /v1/schemas,
-// the keys that verify them, the specification files, and the static site.
+// the keys that verify them, the entity configuration that publishes those keys through
+// OpenID Federation, the specification files, and the static site.
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
@@ -7,6 +8,7 @@ import express from 'express';
 import { rateLimit as limiter } from 'express-rate-limit';
 
 import { anchorFor, findBySchemaUri, historyOf, noticesFor } from './catalogue.js';
+import { ENTITY_STATEMENT_TYPE, entityConfiguration } from './federation.js';
 import { isUuid, parseQuery, QueryError, select } from './query.js';
 
 export const DEFAULT_ISSUER = 'https://catalog.digicredential.eu';
@@ -14,6 +16,9 @@ export const DEFAULT_RATE_LIMIT = 60;
 const SIGNATURE_TTL_MS = 300_000;
 const CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600';
 const MAX_CACHED = 1000;
+// The entity configuration is valid for a day; it is signed again every hour, so a copy
+// cached for its max-age still has most of its day left.
+const ENTITY_RESIGN_MS = 3_600_000;
 const SPEC = fileURLToPath(new URL('../spec/', import.meta.url));
 
 function problem(res, status, title, detail) {
@@ -43,6 +48,8 @@ function notModified(req, etag) {
  * @param {string} [options.issuer] the catalogue's base URL, the `iss` of every payload
  * @param {number} [options.rateLimit] requests per minute per IP address on /v1
  * @param {string} [options.siteDir] the static site, served at /
+ * @param {object} [options.federation] loadFederation's result; without it there is no
+ *   /.well-known/openid-federation
  * @returns {import('express').Express}
  */
 export function createApp({
@@ -51,7 +58,11 @@ export function createApp({
   issuer = DEFAULT_ISSUER,
   rateLimit = DEFAULT_RATE_LIMIT,
   siteDir = 'dist/site',
+  federation,
 }) {
+  if (federation && signer.jwks.keys.some((k) => k.kid === federation.kid)) {
+    throw new Error('federation key: must not be one of the API signing keys');
+  }
   const base = issuer.replace(/\/+$/, '');
   const jku = `${base}/.well-known/jwks.json`;
   const schemaUrl = (id) => `${base}/v1/schemas/${id}`;
@@ -187,6 +198,23 @@ export function createApp({
       .type('application/jwk-set+json')
       .send(JSON.stringify(signer.jwks));
   });
+
+  if (federation) {
+    let entity; // { jws, signedAt }
+    app.get('/.well-known/openid-federation', async (req, res) => {
+      const now = Date.now();
+      if (!entity || now - entity.signedAt >= ENTITY_RESIGN_MS) {
+        const payload = entityConfiguration({
+          base,
+          federation,
+          apiJwks: signer.jwks,
+          iat: Math.floor(now / 1000),
+        });
+        entity = { jws: await federation.sign(payload), signedAt: now };
+      }
+      res.set('Cache-Control', 'public, max-age=3600').type(ENTITY_STATEMENT_TYPE).send(entity.jws);
+    });
+  }
 
   app.get('/openapi.yml', (req, res) =>
     res.type('application/yaml').sendFile('openapi.yml', { root: SPEC }),

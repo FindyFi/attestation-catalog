@@ -99,10 +99,13 @@ addresses) and `CATALOG_RATE_LIMIT` (requests a minute per IP, default 60).
 
 ```sh
 docker build -t attestation-catalog .
-docker run -d -p 2282:2282 -v "$PWD/keys:/keys:ro" \
+docker run -d --user "$(id -u):$(id -g)" -p 2282:2282 -v "$PWD/keys:/keys:ro" \
   -e CATALOG_SIGNING_KEY=/keys/dev-signing-key.jwk attestation-catalog
 ```
 
 The build runs `npm run build`, so the image holds the registered files as fetched at
 build time; a registry change means a new image. The service runs as a non-root user on
-port 2282. The signing key is never in the image: pass it when the container starts.
+port 2282. The signing key is never in the image: mount it when the container starts.
+`--user` makes the container run as the owner of the key file, which keeps the key at
+mode 600; pass the key as a file, not through an environment variable, which
+`docker inspect` shows.

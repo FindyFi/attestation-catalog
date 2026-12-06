@@ -17,6 +17,7 @@ const URLS = {
   vct: `${OB}/credentials/4.0.0/OpenBadgeVCT.json`,
   v1: `${OB}/credentials/v1/OpenBadgeVCT`,
   v2: `${OB}/credentials/v2/OpenBadgeVCT`,
+  v3: `${OB}/credentials/v3/OpenBadgeVCT.json`,
 };
 const ANCHOR = 'https://findy.trustregistry.eu';
 const ID = '9477d9ac-06ae-43a7-a192-87306b0ebd11';
@@ -28,6 +29,7 @@ const FILES = {
   // Served as application/octet-stream, as they are live.
   [URLS.v1]: await fixture('OpenBadgeVCT-v1'),
   [URLS.v2]: await fixture('OpenBadgeVCT-v2'),
+  [URLS.v3]: await fixture('OpenBadgeVCT-v3.json'),
 };
 
 const json = (value) => Buffer.from(JSON.stringify(value, null, 2));
@@ -61,7 +63,11 @@ const registryRecord = (files, meta = URLS.meta) => {
     id: schemaMeta.id,
     schemaMeta: { uri: meta, integrity: pin(bytes(meta)) },
     schemas: Object.fromEntries(schemaMeta.schemaURIs.map((s) => [s.uri, pin(bytes(s.uri))])),
-    superseded: { [URLS.v1]: pin(bytes(URLS.v1)), [URLS.v2]: pin(bytes(URLS.v2)) },
+    superseded: {
+      [URLS.v1]: pin(bytes(URLS.v1)),
+      [URLS.v2]: pin(bytes(URLS.v2)),
+      [URLS.v3]: pin(bytes(URLS.v3)),
+    },
   };
 };
 
@@ -135,7 +141,7 @@ const assertOneFailure = (errors, ...patterns) => {
 const escape = (s) => new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 
 describe('build', () => {
-  it('builds the Open Badge record with superseded v1 and v2', async (t) => {
+  it('builds the Open Badge record with superseded v1, v2 and v3', async (t) => {
     const s = await scenario(t);
     const catalogue = await s.run();
     assert.equal(catalogue.generatedAt, '2026-12-06T12:00:00.000Z');
@@ -159,6 +165,7 @@ describe('build', () => {
     assert.deepEqual(record.superseded, [
       { uri: URLS.v1, integrity: pin(FILES[URLS.v1]), name: 'Open Badge' },
       { uri: URLS.v2, integrity: pin(FILES[URLS.v2]), name: 'Open Badge' },
+      { uri: URLS.v3, integrity: pin(FILES[URLS.v3]), name: 'Open Badge' },
     ]);
     assert.ok(s.asked.includes(URLS.rulebook));
     assert.deepEqual(s.warnings, []);

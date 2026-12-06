@@ -9,6 +9,7 @@
   },
   "superseded": {
     "https://openbadge.digicredential.eu/credentials/v1/OpenBadgeVCT": "sha256-zsJk+dcGspzwDjsiMx8RwFfDA+RVPhHB1L6ujXVNyOU=",
-    "https://openbadge.digicredential.eu/credentials/v2/OpenBadgeVCT": "sha256-sLcPFkWmCd9/WjuTEQHA5JW+PpRXnONNwMooxEP2n7o="
+    "https://openbadge.digicredential.eu/credentials/v2/OpenBadgeVCT": "sha256-sLcPFkWmCd9/WjuTEQHA5JW+PpRXnONNwMooxEP2n7o=",
+    "https://openbadge.digicredential.eu/credentials/v3/OpenBadgeVCT.json": "sha256-T1j+SLe0gmZD9ExNTRDzOFPg/QcaOJf5XXeewwsbmZA="
   }
 }

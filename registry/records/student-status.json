@@ -1,0 +1,16 @@
+{
+  "id": "9127a551-51c9-42bb-81e6-d8369a7755f1",
+  "registered": "2026-12-06",
+  "schemaMeta": {
+    "uri": "https://openbadge.digicredential.eu/rulebooks/student-status/0.1/schema-meta.json",
+    "integrity": "sha256-OPjd8RC45ou//X6d9OSoyw7cM6eZwsU5pXASQWfFgmM="
+  },
+  "schemas": {
+    "https://openbadge.digicredential.eu/credentials/student-status/3.1.0/StudentStatusVCT.json": "sha256-4bSFE0xuUgu9VUmGhtWvMA7U6anY/hjRuD3XYDF6Kns="
+  },
+  "superseded": {
+    "https://openbadge.digicredential.eu/credentials/student-status/v1/StudentStatusVCT": "sha256-7Jmwf4t98ylr3XSaOLcU69ht4yGoZQ72kMxZ/5MGNWM=",
+    "https://openbadge.digicredential.eu/credentials/student-status/v2/StudentStatusVCT.json": "sha256-LCNGd4nH8InYuE9Pw3LFC3N75L6sBuH5XkLa8lcGVss=",
+    "https://openbadge.digicredential.eu/credentials/student-status/3.0.0/StudentStatusVCT.json": "sha256-ctiCozvtO+JQcr7DiA3MfTXWIoJ2RP5XHEvLAZM6dQs="
+  }
+}

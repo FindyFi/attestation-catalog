@@ -9,7 +9,13 @@
     "https://alennusperuste.todiste.fi/credentials/v3/PensionCredential": "sha256-+3DR1JgXsWf3mO0yxhUn9U6nDcjsKSg8uTRupk+3Sx4="
   },
   "superseded": {
-    "https://alennusperuste.todiste.fi/credentials/v1/PensionCredential": "sha256-r2Zg9gBzRSNcdGgqS7B9ZXuxG8Y6EGJtpPrF1oIPAhM=",
-    "https://alennusperuste.todiste.fi/credentials/v2/PensionCredential": "sha256-M6UYYfjOoOx3nx6+VF5X2/l7T/jFsn6WGyxXNrrxYSA="
+    "https://alennusperuste.todiste.fi/credentials/v1/PensionCredential": {
+      "integrity": "sha256-r2Zg9gBzRSNcdGgqS7B9ZXuxG8Y6EGJtpPrF1oIPAhM=",
+      "version": "v1"
+    },
+    "https://alennusperuste.todiste.fi/credentials/v2/PensionCredential": {
+      "integrity": "sha256-M6UYYfjOoOx3nx6+VF5X2/l7T/jFsn6WGyxXNrrxYSA=",
+      "version": "v2"
+    }
   }
 }

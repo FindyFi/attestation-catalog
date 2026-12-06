@@ -1,0 +1,15 @@
+{
+  "id": "9477d9ac-06ae-43a7-a192-87306b0ebd11",
+  "schemaMeta": {
+    "uri": "https://openbadge.digicredential.eu/rulebooks/open-badge/0.1/schema-meta.json",
+    "integrity": "sha256-0JB9GGoooMK3n/4VBCNCt8dT0wqCT8cAZiMomYWYSzE="
+  },
+  "schemas": {
+    "https://openbadge.digicredential.eu/credentials/4.0.0/OpenBadgeVCT.json": "sha256-5ly55E6vp4/w/5vp6LGye7SsRKqa28lMllwKGNQxMdM="
+  },
+  "superseded": {
+    "https://openbadge.digicredential.eu/credentials/v1/OpenBadgeVCT": "sha256-zsJk+dcGspzwDjsiMx8RwFfDA+RVPhHB1L6ujXVNyOU=",
+    "https://openbadge.digicredential.eu/credentials/v2/OpenBadgeVCT": "sha256-sLcPFkWmCd9/WjuTEQHA5JW+PpRXnONNwMooxEP2n7o=",
+    "https://openbadge.digicredential.eu/credentials/v3/OpenBadgeVCT.json": "sha256-T1j+SLe0gmZD9ExNTRDzOFPg/QcaOJf5XXeewwsbmZA="
+  }
+}

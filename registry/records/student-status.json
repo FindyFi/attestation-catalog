@@ -9,8 +9,17 @@
     "https://openbadge.digicredential.eu/credentials/student-status/3.1.0/StudentStatusVCT.json": "sha256-4bSFE0xuUgu9VUmGhtWvMA7U6anY/hjRuD3XYDF6Kns="
   },
   "superseded": {
-    "https://openbadge.digicredential.eu/credentials/student-status/v1/StudentStatusVCT": "sha256-7Jmwf4t98ylr3XSaOLcU69ht4yGoZQ72kMxZ/5MGNWM=",
-    "https://openbadge.digicredential.eu/credentials/student-status/v2/StudentStatusVCT.json": "sha256-LCNGd4nH8InYuE9Pw3LFC3N75L6sBuH5XkLa8lcGVss=",
-    "https://openbadge.digicredential.eu/credentials/student-status/3.0.0/StudentStatusVCT.json": "sha256-ctiCozvtO+JQcr7DiA3MfTXWIoJ2RP5XHEvLAZM6dQs="
+    "https://openbadge.digicredential.eu/credentials/student-status/v1/StudentStatusVCT": {
+      "integrity": "sha256-7Jmwf4t98ylr3XSaOLcU69ht4yGoZQ72kMxZ/5MGNWM=",
+      "version": "v1"
+    },
+    "https://openbadge.digicredential.eu/credentials/student-status/v2/StudentStatusVCT.json": {
+      "integrity": "sha256-LCNGd4nH8InYuE9Pw3LFC3N75L6sBuH5XkLa8lcGVss=",
+      "version": "v2"
+    },
+    "https://openbadge.digicredential.eu/credentials/student-status/3.0.0/StudentStatusVCT.json": {
+      "integrity": "sha256-ctiCozvtO+JQcr7DiA3MfTXWIoJ2RP5XHEvLAZM6dQs=",
+      "version": "3.0.0"
+    }
   }
 }

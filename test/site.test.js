@@ -153,6 +153,17 @@ describe('site', () => {
     assert.ok(!pages.tricky.includes(anchorFor(OLD_URL)));
   });
 
+  it('lists the history newest first, each record followed by its own older URLs', () => {
+    const order = [...pages[V1].matchAll(/<li id="(uri-[0-9a-f]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(order, [
+      anchorFor('https://types.example.org/diploma/3/vct.json'),
+      anchorFor(OLD_URL_IN_CURRENT),
+      anchorFor('https://types.example.org/diploma/2/vct.json'),
+      anchorFor('https://types.example.org/diploma/1/vct.json'),
+      anchorFor(OLD_URL),
+    ]);
+  });
+
   it('notes on an anchored entry that it is superseded and links to the current version', () => {
     const entry = (html, uri) => {
       const start = html.indexOf(`<li id="${anchorFor(uri)}"`);

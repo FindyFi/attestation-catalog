@@ -85,7 +85,8 @@ function historyEntries(catalogue, record, latest) {
     seen.add(id);
     entries.push({ id, uri, ...entry });
   };
-  for (const r of chainOf(catalogue, record.schemaMeta.id)) {
+  // Newest first: each record, then its own older URLs, newest (last listed) first.
+  for (const r of chainOf(catalogue, record.schemaMeta.id).reverse()) {
     for (const s of r.schemaMeta.schemaURIs) {
       add(s.uri, {
         label: `Version ${r.schemaMeta.version} (${s.formatIdentifier})`,
@@ -96,9 +97,15 @@ function historyEntries(catalogue, record, latest) {
         own: r === record,
       });
     }
+    for (const s of [...(r.superseded ?? [])].reverse()) {
+      add(s.uri, {
+        label: 'Older version without a record',
+        record: r,
+        superseded: true,
+        integrity: s.integrity,
+      });
+    }
   }
-  for (const r of chainOf(catalogue, record.schemaMeta.id)) {
-    for (const s of r.superseded ?? []) {
       add(s.uri, {
         label: 'Older version without a record',
         record: r,

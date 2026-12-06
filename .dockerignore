@@ -1,0 +1,9 @@
+node_modules
+dist
+keys
+notes
+test
+.git
+.github
+.claude
+.env

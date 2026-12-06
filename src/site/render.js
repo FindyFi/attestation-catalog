@@ -106,13 +106,6 @@ function historyEntries(catalogue, record, latest) {
       });
     }
   }
-      add(s.uri, {
-        label: 'Older version without a record',
-        record: r,
-        superseded: true,
-        integrity: s.integrity,
-      });
-    }
   }
   return entries.map((e) => ({ ...e, latest }));
 }

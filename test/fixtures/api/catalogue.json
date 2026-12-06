@@ -1,0 +1,379 @@
+{
+  "generatedAt": "2026-12-06T12:00:00.000Z",
+  "records": [
+    {
+      "slug": "diploma",
+      "registered": "2026-10-01",
+      "status": "current",
+      "schemaMeta": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "version": "1.0.0",
+        "rulebookURI": "https://types.example.org/diploma/rulebook.html",
+        "trustedAuthorities": [
+          {
+            "frameworkType": "openid_federation",
+            "value": "https://ta.example.org"
+          }
+        ],
+        "attestationLoS": "iso_18045_moderate",
+        "bindingType": "claim",
+        "supportedFormats": [
+          "jwt_vc_json",
+          "ldp_vc"
+        ],
+        "schemaURIs": [
+          {
+            "formatIdentifier": "jwt_vc_json",
+            "uri": "https://types.example.org/diploma/1.0.0/schema.json"
+          },
+          {
+            "formatIdentifier": "ldp_vc",
+            "uri": "https://types.example.org/diploma/1.0.0/context.jsonld"
+          }
+        ]
+      },
+      "source": {
+        "uri": "https://types.example.org/diploma/schema-meta.json",
+        "integrity": "sha256-AAAA"
+      },
+      "schemas": [
+        {
+          "formatIdentifier": "jwt_vc_json",
+          "uri": "https://types.example.org/diploma/1.0.0/schema.json",
+          "integrity": "sha256-AAAA",
+          "name": "diploma"
+        },
+        {
+          "formatIdentifier": "ldp_vc",
+          "uri": "https://types.example.org/diploma/1.0.0/context.jsonld",
+          "integrity": "sha256-AAAA",
+          "name": "diploma"
+        }
+      ],
+      "superseded": []
+    },
+    {
+      "slug": "membership-1",
+      "registered": "2026-10-01",
+      "status": "superseded",
+      "supersededBy": "55555555-5555-4555-8555-555555555555",
+      "since": "2026-11-15",
+      "schemaMeta": {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "version": "1.0.0",
+        "rulebookURI": "https://types.example.org/membership/rulebook.html",
+        "trustedAuthorities": [
+          {
+            "frameworkType": "etsi_tl",
+            "value": "https://tl.example.org/lote.xml",
+            "isLOTE": true
+          }
+        ],
+        "attestationLoS": "iso_18045_high",
+        "bindingType": "key",
+        "supportedFormats": [
+          "dc+sd-jwt"
+        ],
+        "schemaURIs": [
+          {
+            "formatIdentifier": "dc+sd-jwt",
+            "uri": "https://types.example.org/membership/v2.json"
+          }
+        ]
+      },
+      "source": {
+        "uri": "https://types.example.org/membership-1/schema-meta.json",
+        "integrity": "sha256-AAAA"
+      },
+      "schemas": [
+        {
+          "formatIdentifier": "dc+sd-jwt",
+          "uri": "https://types.example.org/membership/v2.json",
+          "integrity": "sha256-AAAA",
+          "name": "membership-1"
+        }
+      ],
+      "superseded": [
+        {
+          "uri": "https://types.example.org/membership/v1.json",
+          "integrity": "sha256-AAAA",
+          "name": "membership-1"
+        }
+      ]
+    },
+    {
+      "slug": "health-card",
+      "registered": "2026-10-01",
+      "status": "current",
+      "schemaMeta": {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "version": "0.9.0",
+        "rulebookURI": "https://types.example.org/health-card/rulebook.html",
+        "trustedAuthorities": [
+          {
+            "frameworkType": "aki",
+            "value": "s9tIpPmhxdiuNkHMEWNpYim8S8Y"
+          },
+          {
+            "frameworkType": "openid_federation",
+            "value": "https://ta.example.org"
+          }
+        ],
+        "attestationLoS": "iso_18045_enhanced-basic",
+        "bindingType": "biometric",
+        "supportedFormats": [
+          "jwt_vc_json-ld"
+        ],
+        "schemaURIs": [
+          {
+            "formatIdentifier": "jwt_vc_json-ld",
+            "uri": "https://types.example.org/health-card/0.9.0/context.jsonld"
+          }
+        ]
+      },
+      "source": {
+        "uri": "https://types.example.org/health-card/schema-meta.json",
+        "integrity": "sha256-AAAA"
+      },
+      "schemas": [
+        {
+          "formatIdentifier": "jwt_vc_json-ld",
+          "uri": "https://types.example.org/health-card/0.9.0/context.jsonld",
+          "integrity": "sha256-AAAA",
+          "name": "health-card"
+        }
+      ],
+      "superseded": []
+    },
+    {
+      "slug": "membership-2",
+      "registered": "2026-11-15",
+      "status": "current",
+      "schemaMeta": {
+        "id": "55555555-5555-4555-8555-555555555555",
+        "version": "2.0.0",
+        "rulebookURI": "https://types.example.org/membership/rulebook.html",
+        "trustedAuthorities": [
+          {
+            "frameworkType": "etsi_tl",
+            "value": "https://tl.example.org/lote.xml",
+            "isLOTE": true
+          }
+        ],
+        "attestationLoS": "iso_18045_high",
+        "bindingType": "key",
+        "supportedFormats": [
+          "dc+sd-jwt",
+          "mso_mdoc"
+        ],
+        "schemaURIs": [
+          {
+            "formatIdentifier": "dc+sd-jwt",
+            "uri": "https://types.example.org/membership/v3.json"
+          },
+          {
+            "formatIdentifier": "mso_mdoc",
+            "uri": "urn:example:membership:mdoc:2"
+          }
+        ]
+      },
+      "source": {
+        "uri": "https://types.example.org/membership-2/schema-meta.json",
+        "integrity": "sha256-AAAA"
+      },
+      "schemas": [
+        {
+          "formatIdentifier": "dc+sd-jwt",
+          "uri": "https://types.example.org/membership/v3.json",
+          "integrity": "sha256-AAAA",
+          "name": "membership-2"
+        },
+        {
+          "formatIdentifier": "mso_mdoc",
+          "uri": "urn:example:membership:mdoc:2",
+          "integrity": "sha256-AAAA",
+          "name": "membership-2"
+        }
+      ],
+      "superseded": []
+    },
+    {
+      "slug": "open-badge",
+      "registered": "2026-12-06",
+      "status": "current",
+      "schemaMeta": {
+        "id": "9477d9ac-06ae-43a7-a192-87306b0ebd11",
+        "version": "0.1.0",
+        "rulebookURI": "https://openbadge.digicredential.eu/rulebooks/open-badge/0.1/rulebook-open-badge.html",
+        "trustedAuthorities": [
+          {
+            "frameworkType": "openid_federation",
+            "value": "https://findy.trustregistry.eu"
+          }
+        ],
+        "attestationLoS": "iso_18045_basic",
+        "bindingType": "none",
+        "supportedFormats": [
+          "dc+sd-jwt"
+        ],
+        "schemaURIs": [
+          {
+            "formatIdentifier": "dc+sd-jwt",
+            "uri": "https://openbadge.digicredential.eu/credentials/4.0.0/OpenBadgeVCT.json"
+          }
+        ]
+      },
+      "source": {
+        "uri": "https://openbadge.digicredential.eu/rulebooks/open-badge/0.1/schema-meta.json",
+        "integrity": "sha256-0JB9GGoooMK3n/4VBCNCt8dT0wqCT8cAZiMomYWYSzE="
+      },
+      "schemas": [
+        {
+          "formatIdentifier": "dc+sd-jwt",
+          "uri": "https://openbadge.digicredential.eu/credentials/4.0.0/OpenBadgeVCT.json",
+          "integrity": "sha256-5ly55E6vp4/w/5vp6LGye7SsRKqa28lMllwKGNQxMdM=",
+          "name": "Open Badge",
+          "description": "An Open Badges 3.0 credential (OpenBadgeCredential) expressed as an IETF SD-JWT VC: the OpenBadgeCredential's properties as flat JSON claims, without JSON-LD. name is the holder's full name, as in OpenID Connect; the credential's own name, description and image are credentialName, credentialDescription and credentialImage. source is the organisation that assessed the achievement.",
+          "display": [
+            {
+              "locale": "en",
+              "name": "Open Badge",
+              "description": "A verified achievement, such as a degree, course or skill.",
+              "rendering": {
+                "simple": {
+                  "background_color": "#1f3a5f",
+                  "text_color": "#ffffff"
+                },
+                "svg_templates": [
+                  {
+                    "uri": "https://openbadge.digicredential.eu/templates/svg/OpenBadge_v3.svg",
+                    "uri#integrity": "sha256-YzcVhUVx3WYjZGe+nXRBoF/4CAo2vhpWdC+LVyKO8Cs="
+                  }
+                ]
+              }
+            },
+            {
+              "locale": "fi",
+              "name": "Open Badge",
+              "description": "Varmennettu osaaminen, kuten tutkinto, kurssi tai taito.",
+              "rendering": {
+                "simple": {
+                  "background_color": "#1f3a5f",
+                  "text_color": "#ffffff"
+                },
+                "svg_templates": [
+                  {
+                    "uri": "https://openbadge.digicredential.eu/templates/svg/OpenBadge_v3.svg",
+                    "uri#integrity": "sha256-YzcVhUVx3WYjZGe+nXRBoF/4CAo2vhpWdC+LVyKO8Cs="
+                  }
+                ]
+              }
+            },
+            {
+              "locale": "de",
+              "name": "Open Badge",
+              "description": "Eine nachgewiesene Leistung, etwa ein Abschluss, ein Kurs oder eine Fähigkeit.",
+              "rendering": {
+                "simple": {
+                  "background_color": "#1f3a5f",
+                  "text_color": "#ffffff"
+                },
+                "svg_templates": [
+                  {
+                    "uri": "https://openbadge.digicredential.eu/templates/svg/OpenBadge_v3.svg",
+                    "uri#integrity": "sha256-YzcVhUVx3WYjZGe+nXRBoF/4CAo2vhpWdC+LVyKO8Cs="
+                  }
+                ]
+              }
+            },
+            {
+              "locale": "es",
+              "name": "Open Badge",
+              "description": "Un logro verificado, como un título, un curso o una competencia.",
+              "rendering": {
+                "simple": {
+                  "background_color": "#1f3a5f",
+                  "text_color": "#ffffff"
+                },
+                "svg_templates": [
+                  {
+                    "uri": "https://openbadge.digicredential.eu/templates/svg/OpenBadge_v3.svg",
+                    "uri#integrity": "sha256-YzcVhUVx3WYjZGe+nXRBoF/4CAo2vhpWdC+LVyKO8Cs="
+                  }
+                ]
+              }
+            },
+            {
+              "locale": "fr",
+              "name": "Open Badge",
+              "description": "Une réussite vérifiée, comme un diplôme, un cours ou une compétence.",
+              "rendering": {
+                "simple": {
+                  "background_color": "#1f3a5f",
+                  "text_color": "#ffffff"
+                },
+                "svg_templates": [
+                  {
+                    "uri": "https://openbadge.digicredential.eu/templates/svg/OpenBadge_v3.svg",
+                    "uri#integrity": "sha256-YzcVhUVx3WYjZGe+nXRBoF/4CAo2vhpWdC+LVyKO8Cs="
+                  }
+                ]
+              }
+            },
+            {
+              "locale": "nl",
+              "name": "Open Badge",
+              "description": "Een geverifieerde prestatie, zoals een diploma, cursus of vaardigheid.",
+              "rendering": {
+                "simple": {
+                  "background_color": "#1f3a5f",
+                  "text_color": "#ffffff"
+                },
+                "svg_templates": [
+                  {
+                    "uri": "https://openbadge.digicredential.eu/templates/svg/OpenBadge_v3.svg",
+                    "uri#integrity": "sha256-YzcVhUVx3WYjZGe+nXRBoF/4CAo2vhpWdC+LVyKO8Cs="
+                  }
+                ]
+              }
+            },
+            {
+              "locale": "sv",
+              "name": "Open Badge",
+              "description": "En verifierad prestation, till exempel en examen, en kurs eller en färdighet.",
+              "rendering": {
+                "simple": {
+                  "background_color": "#1f3a5f",
+                  "text_color": "#ffffff"
+                },
+                "svg_templates": [
+                  {
+                    "uri": "https://openbadge.digicredential.eu/templates/svg/OpenBadge_v3.svg",
+                    "uri#integrity": "sha256-YzcVhUVx3WYjZGe+nXRBoF/4CAo2vhpWdC+LVyKO8Cs="
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "superseded": [
+        {
+          "uri": "https://openbadge.digicredential.eu/credentials/v1/OpenBadgeVCT",
+          "integrity": "sha256-zsJk+dcGspzwDjsiMx8RwFfDA+RVPhHB1L6ujXVNyOU=",
+          "name": "Open Badge"
+        },
+        {
+          "uri": "https://openbadge.digicredential.eu/credentials/v2/OpenBadgeVCT",
+          "integrity": "sha256-sLcPFkWmCd9/WjuTEQHA5JW+PpRXnONNwMooxEP2n7o=",
+          "name": "Open Badge"
+        },
+        {
+          "uri": "https://openbadge.digicredential.eu/credentials/v3/OpenBadgeVCT.json",
+          "integrity": "sha256-T1j+SLe0gmZD9ExNTRDzOFPg/QcaOJf5XXeewwsbmZA=",
+          "name": "Open Badge"
+        }
+      ]
+    }
+  ]
+}

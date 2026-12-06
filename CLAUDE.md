@@ -11,7 +11,10 @@ repository registers those URLs and pins their content.
 - `spec/`: our copies of TS11 Annex A.2 (`schema-meta.schema.json`) and A.3
   (`openapi.yml`). They define the behaviour. `spec/README.md` lists every place where
   they depart from TS11; keep it current.
-- `registry/`: registered records and the hashes they are pinned to.
+- `registry/`: registered records (`records/<slug>.json`) and the hashes they are pinned
+  to, and `snapshots/<hex SHA-256>`, a byte-exact copy of every pinned file, written by
+  `node src/build/catalogue.js --snapshot <slug>`. A superseded record names its successor
+  (`supersededBy`, `since`). Don't reformat snapshots.
 - `src/build/`: builds `dist/catalogue.json` from the registry. `src/site/`: builds the
   static pages into `dist/site/`. `src/signing.js`: signing key and JWKS. `src/app.js`,
   `src/server.js`: the API.

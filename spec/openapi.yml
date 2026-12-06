@@ -16,6 +16,10 @@ info:
     - `id` is always present in a record.
     - PUT and DELETE answer 405: TS11 section 5.2.2 hasn't defined their authorisation yet.
       Records are managed through pull requests.
+    - Version history: payloads may carry `notices` beside `data`, superseded records answer
+      by `id` and `schemaUri`, a `Link` header points to newer versions, and
+      `GET /schemas/{schemaId}/history` returns a record's chain. A.3 leaves the payload
+      envelope open; SchemaMeta itself is exactly as TS11 defines it.
 
     **Signatures.** Successful responses are compact JWS (`application/jwt`) signed with
     ES256. The JOSE header is `{alg, typ: "JWT", kid}`. The public keys are at
@@ -34,8 +38,21 @@ info:
     **URIs.** `schemaUri` and `rulebookUri` are compared with the record's URIs after
     removing any fragment from both, such as a `#integrity` suffix (TS11 section 4.3.2).
 
-    **Limits (TS11 section 5.6).** 60 requests a minute per IP address on `/v1/schemas`
-    and `/v1/schemas/{schemaId}` together; at most 4 filter parameters per query; `limit`
+    **Version history.** Each VCT URL is its own record with its own `id`, so a new VCT
+    release, even a patch, is a new record. When it is registered, the record it replaces
+    becomes superseded: a newer record exists, but the old one is not withdrawn and stays
+    valid. Ids are never reused or retargeted. A superseded record leaves the unfiltered
+    list but still answers by `id` and by `schemaUri`, so a verifier holding a credential
+    whose `vct` is an older version still gets a signed answer: the version belongs to a
+    catalogued type, this record covers it, and the latest record is there. Older VCT URLs
+    that never had a record of their own are listed in the record that replaced them and
+    are found by `schemaUri` too. In each case the payload carries `notices` beside `data`.
+    Notices never replace `data`; they explain it. Responses with notices also carry a
+    `Link` header (RFC 5829) with `rel="latest-version"` and, for a superseded record,
+    `rel="successor-version"`. `GET /schemas/{schemaId}/history` returns the whole chain.
+
+    **Limits (TS11 section 5.6).** 60 requests a minute per IP address on `/v1/schemas`,
+    `/v1/schemas/{schemaId}` and `/v1/schemas/{schemaId}/history` together; at most 4 filter parameters per query; `limit`
     at most 100.
 
     **Caching.** Successful responses may be cached for 5 minutes and carry an `ETag`
@@ -66,8 +83,10 @@ paths:
       summary: List attestation schemas
       description: |
         Returns a page of SchemaMeta records matching the filters, as a JWS whose payload is
-        a `SignedSchemaListPayload`. Without filters, the page is taken from all records.
-        HEAD is also supported.
+        a `SignedSchemaListPayload`. Without `id` or `schemaUri`, only current records are
+        listed. With `id` or `schemaUri`, superseded records match too, and so do older
+        schema URIs listed inside a record; the payload then carries a `notices` entry for
+        each, and the response a `Link` header. HEAD is also supported.
       operationId: listSchemas
       parameters:
         - $ref: '#/components/parameters/id'
@@ -91,6 +110,8 @@ paths:
               $ref: '#/components/headers/ETag'
             Cache-Control:
               $ref: '#/components/headers/Cache-Control'
+            Link:
+              $ref: '#/components/headers/Link'
           content:
             application/jwt:
               schema:
@@ -118,7 +139,8 @@ paths:
       description: |
         Returns the SchemaMeta record with this `id`, as a JWS whose payload is a
         `SignedSchemaPayload`. Defined by TS11 section 5.3.1; missing from Annex A.3.
-        HEAD is also supported.
+        A superseded record is returned too, with a `notices` entry pointing to its
+        successor and the latest record, and a `Link` header. HEAD is also supported.
       operationId: getSchema
       responses:
         '200':
@@ -131,6 +153,8 @@ paths:
               $ref: '#/components/headers/ETag'
             Cache-Control:
               $ref: '#/components/headers/Cache-Control'
+            Link:
+              $ref: '#/components/headers/Link'
           content:
             application/jwt:
               schema:
@@ -169,6 +193,52 @@ paths:
         '405':
           $ref: '#/components/responses/MethodNotAllowed'
 
+  /schemas/{schemaId}/history:
+    parameters:
+      - name: schemaId
+        in: path
+        required: true
+        description: The `id` of any record in the chain.
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [Schemas]
+      summary: Version history of an attestation schema
+      description: |
+        Returns the chain of records this `id` belongs to, oldest first, and the older
+        schema URIs without records of their own, as a JWS whose payload is a
+        `SignedSchemaHistoryPayload`. Not in TS11. HEAD is also supported.
+      operationId: getSchemaHistory
+      responses:
+        '200':
+          description: |
+            A JWS in compact serialisation. Its payload is a `SignedSchemaHistoryPayload`.
+          headers:
+            x-jku-url:
+              $ref: '#/components/headers/x-jku-url'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/jwt:
+              schema:
+                type: string
+                description: JWS compact serialisation; payload `SignedSchemaHistoryPayload`.
+        '304':
+          description: Not modified (`If-None-Match` matched the current `ETag`).
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: No attestation schema has this `id`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /.well-known/jwks.json:
     servers:
       - url: https://catalog.digicredential.eu
@@ -197,7 +267,7 @@ components:
     id:
       name: id
       in: query
-      description: Records with this `id`.
+      description: The record with this `id`, current or superseded.
       schema:
         type: string
         format: uuid
@@ -249,7 +319,8 @@ components:
       in: query
       description: |
         Records with a `schemaURIs` element whose `uri` equals this, both compared without a
-        fragment. For an SD-JWT VC, this is the credential's `vct`.
+        fragment. For an SD-JWT VC, this is the credential's `vct`. Finds superseded
+        records, and older URIs listed inside a record, too.
       schema:
         type: string
         format: uri
@@ -291,6 +362,14 @@ components:
         type: string
     Cache-Control:
       description: '`public, max-age=300, stale-while-revalidate=3600`'
+      schema:
+        type: string
+    Link:
+      description: |
+        Present whenever the payload has `notices` (RFC 8288, relations from RFC 5829):
+        `rel="latest-version"` to the latest record of the chain and, for a superseded
+        record, `rel="successor-version"` to the record that superseded it. Example:
+        `<https://catalog.digicredential.eu/v1/schemas/{latest}>; rel="latest-version"`.
       schema:
         type: string
 
@@ -340,6 +419,8 @@ components:
           description: When the response was signed, in seconds since the epoch.
         data:
           $ref: '#/components/schemas/PaginatedSchemaList'
+        notices:
+          $ref: '#/components/schemas/Notices'
       required: [iss, iat, data]
       additionalProperties: false
 
@@ -359,7 +440,147 @@ components:
           description: When the response was signed, in seconds since the epoch.
         data:
           $ref: '#/components/schemas/SchemaMeta'
+        notices:
+          $ref: '#/components/schemas/Notices'
       required: [iss, iat, data]
+      additionalProperties: false
+
+    SignedSchemaHistoryPayload:
+      title: SignedSchemaHistoryPayload
+      description: The payload of the JWS returned by `GET /schemas/{schemaId}/history`.
+      type: object
+      properties:
+        iss:
+          type: string
+          format: uri
+          description: The catalogue, `https://catalog.digicredential.eu`.
+        iat:
+          type: integer
+          description: When the response was signed, in seconds since the epoch.
+        data:
+          $ref: '#/components/schemas/SchemaHistory'
+      required: [iss, iat, data]
+      additionalProperties: false
+
+    SchemaHistory:
+      title: SchemaHistory
+      description: A record's version chain, oldest first.
+      type: object
+      properties:
+        schemaId:
+          type: string
+          format: uuid
+          description: The `id` asked for.
+        records:
+          type: array
+          description: The records of the chain, oldest first; each superseded by the next.
+          minItems: 1
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              version:
+                type: string
+                description: The record's `version`.
+              registered:
+                type: string
+                format: date
+                description: When the catalogue registered the record.
+              status:
+                type: string
+                enum: [current, superseded]
+              supersededBy:
+                type: string
+                format: uuid
+                description: The record that superseded this one; only when superseded.
+              since:
+                type: string
+                format: date
+                description: When it was superseded; only when superseded.
+              schemaURIs:
+                type: array
+                description: The record's `schemaURIs`.
+                items:
+                  type: object
+                  properties:
+                    formatIdentifier:
+                      type: string
+                    uri:
+                      type: string
+                      format: uri
+                  required: [formatIdentifier, uri]
+            required: [id, version, registered, status, schemaURIs]
+            additionalProperties: false
+        supersededUris:
+          type: array
+          description: |
+            Older schema URIs without records of their own, oldest first, each with the
+            record that lists it.
+          items:
+            type: object
+            properties:
+              uri:
+                type: string
+                format: uri
+              schemaId:
+                type: string
+                format: uuid
+            required: [uri, schemaId]
+            additionalProperties: false
+      required: [schemaId, records, supersededUris]
+      additionalProperties: false
+
+    Notices:
+      description: |
+        Explanations of `data`, present only when there is something to say: the record or
+        the schema URI asked for is superseded. They never replace `data`.
+      type: array
+      minItems: 1
+      items:
+        $ref: '#/components/schemas/Notice'
+
+    Notice:
+      title: Notice
+      description: |
+        A newer version exists. Superseded does not mean withdrawn: the record in `data`
+        stays valid for credentials of its version.
+
+        For a superseded record, `schemaId` is that record, `supersededBy` its successor
+        and `since` when it was superseded; `uri` is the schema URI asked for, if any. For
+        an older schema URI listed inside a record (one without a record of its own),
+        `schemaId` is the record that lists it, `uri` is the URI asked for, and there is no
+        `supersededBy` or `since`.
+      type: object
+      properties:
+        type:
+          const: superseded
+        schemaId:
+          type: string
+          format: uuid
+          description: The record the notice is about.
+        uri:
+          type: string
+          format: uri
+          description: The schema URI asked for.
+        supersededBy:
+          type: string
+          format: uuid
+          description: The record that superseded `schemaId`.
+        latest:
+          type: string
+          format: uuid
+          description: The latest record of the chain.
+        since:
+          type: string
+          format: date
+          description: When `schemaId` was superseded.
+        href:
+          type: string
+          format: uri
+          description: The URL of the latest record, `/v1/schemas/{latest}`.
+      required: [type, schemaId, latest, href]
       additionalProperties: false
 
     PaginatedSchemaList:

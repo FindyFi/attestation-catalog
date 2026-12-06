@@ -6,7 +6,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { BuildError, build, buildCatalogue, currentPins, pin } from '../src/build/build.js';
+import {
+  BuildError,
+  build,
+  buildCatalogue,
+  currentPins,
+  pin,
+  snapshotName,
+  writeSnapshots,
+} from '../src/build/build.js';
 
 const fixture = (name) => readFile(new URL(`./fixtures/build/${name}`, import.meta.url));
 
@@ -61,6 +69,7 @@ const registryRecord = (files, meta = URLS.meta) => {
   }
   return {
     id: schemaMeta.id,
+    registered: '2026-12-06',
     schemaMeta: { uri: meta, integrity: pin(bytes(meta)) },
     schemas: Object.fromEntries(schemaMeta.schemaURIs.map((s) => [s.uri, pin(bytes(s.uri))])),
     superseded: {
@@ -77,20 +86,31 @@ async function tempDir(t) {
   return dir;
 }
 
-async function writeRegistry(t, { anchors = [ANCHOR], records }) {
+// Writes a registry with `records` and a snapshot of every buffer in `snapshots`.
+async function writeRegistry(t, { anchors = [ANCHOR], records, snapshots = [] }) {
   const dir = await tempDir(t);
   await mkdir(join(dir, 'records'));
+  await mkdir(join(dir, 'snapshots'));
   await writeFile(join(dir, 'trust-anchors.json'), JSON.stringify(anchors));
   for (const [slug, record] of Object.entries(records)) {
     await writeFile(join(dir, 'records', `${slug}.json`), JSON.stringify(record));
   }
+  for (const bytes of snapshots) {
+    await writeFile(join(dir, 'snapshots', snapshotName(pin(bytes))), bytes);
+  }
   return dir;
 }
 
+const OLD = Buffer.from('old');
+
 // Builds the Open Badge fixtures after the given changes. `meta` and `vct` change the
 // served schema-meta.json and Type Metadata, and the registry is pinned to the changed
-// bytes unless `record` changes it afterwards.
-async function scenario(t, { meta, vct, files: changeFiles, record, records, anchors } = {}) {
+// bytes unless `record` changes it afterwards. Every fixture, every served file and OLD
+// have snapshots, unless `snapshots` changes that map (snapshot name → bytes).
+async function scenario(
+  t,
+  { meta, vct, files: changeFiles, record, records, anchors, snapshots: changeSnapshots } = {},
+) {
   const files = { ...FILES };
   if (meta) {
     const m = parsed(URLS.meta);
@@ -105,7 +125,20 @@ async function scenario(t, { meta, vct, files: changeFiles, record, records, anc
   changeFiles?.(files);
   const r = registryRecord(files);
   record?.(r);
-  const registry = await writeRegistry(t, { anchors, records: { 'open-badge': r, ...records } });
+  const snapshots = new Map(
+    [...Object.values(FILES), ...Object.values(files), OLD]
+      .filter(Buffer.isBuffer)
+      .map((b) => [snapshotName(pin(b)), b]),
+  );
+  changeSnapshots?.(snapshots);
+  const registry = await writeRegistry(t, {
+    anchors,
+    records: { 'open-badge': r, ...records },
+    snapshots: [],
+  });
+  for (const [name, bytes] of snapshots) {
+    await writeFile(join(registry, 'snapshots', name), bytes);
+  }
   const warnings = [];
   const { fetch, asked } = server(files);
   return {
@@ -278,15 +311,10 @@ describe('build', () => {
     });
 
     const pinned = {
-      'schema-meta.json': (r) => (r.schemaMeta.integrity = pin(Buffer.from('old'))),
-      schema: (r) => (r.schemas[URLS.vct] = pin(Buffer.from('old'))),
-      'superseded VCT': (r) => (r.superseded[URLS.v1] = pin(Buffer.from('old'))),
+      'schema-meta.json': (r) => (r.schemaMeta.integrity = pin(OLD)),
+      schema: (r) => (r.schemas[URLS.vct] = pin(OLD)),
     };
-    const pinnedUrl = {
-      'schema-meta.json': URLS.meta,
-      schema: URLS.vct,
-      'superseded VCT': URLS.v1,
-    };
+    const pinnedUrl = { 'schema-meta.json': URLS.meta, schema: URLS.vct };
     for (const [name, change] of Object.entries(pinned)) {
       it(`when a ${name} does not match its pin`, async (t) => {
         const errors = await failures(await scenario(t, { record: change }));
@@ -295,10 +323,50 @@ describe('build', () => {
           /^open-badge: /,
           escape(pinnedUrl[name]),
           /does not match its pin/,
-          escape(pin(Buffer.from('old'))),
+          escape(pin(OLD)),
         );
       });
     }
+
+    it("when a current record's published file changed", async (t) => {
+      const errors = await failures(
+        await scenario(t, {
+          files: (f) => (f[URLS.vct] = json({ ...parsed(URLS.vct), name: 'Changed' })),
+          record: (r) => (r.schemas[URLS.vct] = pin(FILES[URLS.vct])),
+        }),
+      );
+      assertOneFailure(errors, /^open-badge: /, escape(URLS.vct), /does not match its pin/);
+    });
+
+    it('when a pinned file has no snapshot, naming --snapshot', async (t) => {
+      const errors = await failures(
+        await scenario(t, {
+          snapshots: (m) => m.delete(snapshotName(pin(FILES[URLS.v2]))),
+        }),
+      );
+      assertOneFailure(
+        errors,
+        /^open-badge: /,
+        escape(URLS.v2),
+        /no snapshot/,
+        /--snapshot open-badge/,
+      );
+    });
+
+    it('when a snapshot does not match its name', async (t) => {
+      const errors = await failures(
+        await scenario(t, {
+          snapshots: (m) => m.set(snapshotName(pin(FILES[URLS.vct])), FILES[URLS.v3]),
+        }),
+      );
+      assertOneFailure(
+        errors,
+        escape(URLS.vct),
+        /does not match its name/,
+        escape(pin(FILES[URLS.v3])),
+        /--snapshot open-badge/,
+      );
+    });
 
     it('when a schema in schemaURIs is not pinned', async (t) => {
       const mdoc = 'https://types.example.org/mdl.cddl';
@@ -419,15 +487,15 @@ describe('build', () => {
     it('when a fetch fails or times out', async (t) => {
       const s = await scenario(t, {
         files: (f) => {
-          f[URLS.v2] = () =>
+          f[URLS.vct] = () =>
             Promise.reject(Object.assign(new Error('x'), { name: 'TimeoutError' }));
-          f[URLS.v1] = () => Promise.reject(new TypeError('fetch failed'));
+          f[URLS.rulebook] = () => Promise.reject(new TypeError('fetch failed'));
         },
       });
       const errors = await failures(s);
       assert.equal(errors.length, 2, errors.join('\n'));
-      assert.ok(errors.some((e) => e.includes(URLS.v2) && /timed out/.test(e)));
-      assert.ok(errors.some((e) => e.includes(URLS.v1) && /fetch failed/.test(e)));
+      assert.ok(errors.some((e) => e.includes(URLS.vct) && /timed out/.test(e)));
+      assert.ok(errors.some((e) => e.includes(URLS.rulebook) && /fetch failed/.test(e)));
     });
 
     it('on a registry record that is not valid', async (t) => {
@@ -447,11 +515,230 @@ describe('build', () => {
         await scenario(t, {
           anchors: ['https://other.example'],
           files: (f) => delete f[URLS.rulebook],
-          record: (r) => (r.superseded[URLS.v2] = pin(Buffer.from('old'))),
+          record: (r) => (r.schemas[URLS.vct] = pin(OLD)),
         }),
       );
       assert.equal(errors.length, 3, errors.join('\n'));
     });
+  });
+});
+
+// Another type, in mso_mdoc so it needs no Type Metadata: its files and registry record.
+const IDS = ['aaaaaaaa-0000-4000-8000-000000000000', 'bbbbbbbb-0000-4000-8000-000000000000'];
+function otherType(n, change) {
+  const meta = `https://types.example.org/t${n}/schema-meta.json`;
+  const schema = `https://types.example.org/t${n}/schema.cddl`;
+  const rulebook = `https://types.example.org/t${n}/rulebook.html`;
+  const schemaMeta = {
+    ...parsed(URLS.meta),
+    id: IDS[n],
+    rulebookURI: rulebook,
+    supportedFormats: ['mso_mdoc'],
+    schemaURIs: [{ formatIdentifier: 'mso_mdoc', uri: schema }],
+  };
+  const files = {
+    [meta]: json(schemaMeta),
+    [schema]: Buffer.from(`cddl ${n}`),
+    [rulebook]: Buffer.from('<!doctype html>'),
+  };
+  const record = {
+    id: IDS[n],
+    registered: '2026-12-06',
+    schemaMeta: { uri: meta, integrity: pin(files[meta]) },
+    schemas: { [schema]: pin(files[schema]) },
+  };
+  change?.(record);
+  return { files, record, schema, meta };
+}
+
+const succeeded = (s, ...records) =>
+  scenario(s.t, {
+    ...s,
+    files: (f) => {
+      for (const r of records) Object.assign(f, r.files);
+      s.files?.(f);
+    },
+    records: Object.fromEntries(records.map((r, i) => [`type-${i}`, r.record])),
+  });
+
+const supersede =
+  (id, since = '2026-12-03') =>
+  (r) =>
+    Object.assign(r, { supersededBy: id, since });
+
+describe('versions', () => {
+  it('builds a chain with status, supersededBy and since', async (t) => {
+    const next = otherType(0);
+    const s = await succeeded({ t, record: supersede(IDS[0]) }, next);
+    const catalogue = await s.run();
+    const [ob, a] = catalogue.records;
+    assert.deepEqual(
+      [a.registered, a.status, a.supersededBy, a.since],
+      ['2026-12-06', 'current', undefined, undefined],
+    );
+    assert.deepEqual(
+      [ob.registered, ob.status, ob.supersededBy, ob.since],
+      ['2026-12-06', 'superseded', IDS[0], '2026-12-03'],
+    );
+    assert.deepEqual(s.warnings, []);
+  });
+
+  it("warns and uses the snapshot when a superseded record's files changed or are gone", async (t) => {
+    const next = otherType(0);
+    const s = await succeeded(
+      {
+        t,
+        record: supersede(IDS[0]),
+        files: (f) => {
+          delete f[URLS.meta];
+          delete f[URLS.rulebook];
+          f[URLS.vct] = json({ ...parsed(URLS.vct), name: 'Changed' });
+        },
+      },
+      next,
+    );
+    // The registry still pins the fixtures.
+    const r = registryRecord(FILES);
+    supersede(IDS[0])(r);
+    await writeFile(join(s.registry, 'records', 'open-badge.json'), JSON.stringify(r));
+    const catalogue = await s.run();
+    const ob = catalogue.records.find((x) => x.slug === 'open-badge');
+    assert.deepEqual(ob.schemaMeta, parsed(URLS.meta));
+    assert.equal(ob.schemas[0].name, parsed(URLS.vct).name);
+    assert.equal(ob.schemas[0].integrity, pin(FILES[URLS.vct]));
+    assert.equal(s.warnings.length, 3, s.warnings.join('\n'));
+    for (const url of [URLS.meta, URLS.vct]) {
+      assert.ok(
+        s.warnings.some((w) => w.includes(url) && w.includes('using the snapshot')),
+        s.warnings.join('\n'),
+      );
+    }
+    assert.ok(s.warnings.some((w) => w.includes(URLS.rulebook) && /HTTP 404/.test(w)));
+  });
+
+  it('warns and uses the snapshot when a superseded URL changed or is gone', async (t) => {
+    const s = await scenario(t, {
+      files: (f) => {
+        f[URLS.v1] = json({ ...JSON.parse(FILES[URLS.v1]), name: 'Changed' });
+        delete f[URLS.v2];
+      },
+      record: (r) => Object.assign(r, registryRecord(FILES)),
+    });
+    const [record] = (await s.run()).records;
+    assert.deepEqual(record.superseded, [
+      { uri: URLS.v1, integrity: pin(FILES[URLS.v1]), name: 'Open Badge' },
+      { uri: URLS.v2, integrity: pin(FILES[URLS.v2]), name: 'Open Badge' },
+      { uri: URLS.v3, integrity: pin(FILES[URLS.v3]), name: 'Open Badge' },
+    ]);
+    assert.equal(s.warnings.length, 2, s.warnings.join('\n'));
+    assert.ok(s.warnings.some((w) => w.includes(URLS.v1) && /does not match its pin/.test(w)));
+    assert.ok(s.warnings.some((w) => w.includes(URLS.v2) && /HTTP 404/.test(w)));
+  });
+
+  describe('fails', () => {
+    it('when supersededBy is not a registered record', async (t) => {
+      const unknown = 'cccccccc-0000-4000-8000-000000000000';
+      const errors = await failures(await scenario(t, { record: supersede(unknown) }));
+      assertOneFailure(errors, /^open-badge: /, escape(unknown), /not a registered record/);
+    });
+
+    it('when supersededBy is the record itself', async (t) => {
+      const errors = await failures(await scenario(t, { record: supersede(ID) }));
+      assertOneFailure(errors, /^open-badge: /, escape(ID), /the record itself/);
+    });
+
+    it('when supersededBy forms a cycle', async (t) => {
+      const errors = await failures(
+        await succeeded({ t }, otherType(0, supersede(IDS[1])), otherType(1, supersede(IDS[0]))),
+      );
+      assertOneFailure(errors, /^type-0, type-1: /, /cycle/);
+    });
+
+    it('when a record has two predecessors', async (t) => {
+      const errors = await failures(
+        await succeeded({ t }, otherType(0, supersede(ID)), otherType(1, supersede(ID))),
+      );
+      assertOneFailure(errors, /^type-0, type-1: /, /open-badge/, /at most one predecessor/);
+    });
+
+    const invalid = {
+      'since without supersededBy': (r) => (r.since = '2026-12-03'),
+      'supersededBy without since': (r) => (r.supersededBy = IDS[0]),
+      'no registered date': (r) => delete r.registered,
+      'a registered date that is not a date': (r) => (r.registered = '2026-02-30'),
+      'a since that is not a date': (r) => supersede(IDS[0], '3.12.2026')(r),
+    };
+    for (const [name, change] of Object.entries(invalid)) {
+      it(`on ${name}`, async (t) => {
+        const errors = await failures(await succeeded({ t, record: change }, otherType(0)));
+        assertOneFailure(errors, /^open-badge: /, /not a valid registry record/);
+      });
+    }
+
+    it("when a superseded URL is another record's schema", async (t) => {
+      const next = otherType(0);
+      const errors = await failures(
+        await succeeded({ t, record: (r) => (r.superseded[next.schema] = pin(OLD)) }, next),
+      );
+      assert.ok(
+        errors.some((e) => e.includes(next.schema) && /more than one record/.test(e)),
+        errors.join('\n'),
+      );
+    });
+  });
+});
+
+describe('writeSnapshots', () => {
+  const snapshotsOf = async (registry) => readdir(join(registry, 'snapshots')).catch(() => []);
+
+  it("writes a snapshot of each of a record's pinned files, and again is a no-op", async (t) => {
+    const s = await scenario(t, { snapshots: (m) => m.clear() });
+    const written = await writeSnapshots('open-badge', { registry: s.registry, fetch: s.fetch });
+    const record = registryRecord(FILES);
+    const pins = [record.schemaMeta.integrity, ...Object.values(record.schemas)];
+    pins.push(...Object.values(record.superseded));
+    assert.deepEqual(
+      written.map((w) => w.written),
+      [true, true, true, true, true],
+    );
+    assert.deepEqual((await snapshotsOf(s.registry)).sort(), pins.map(snapshotName).sort());
+    for (const { uri, path } of written) {
+      assert.deepEqual(await readFile(path), FILES[uri]);
+    }
+    const again = await writeSnapshots('open-badge', { registry: s.registry, fetch: s.fetch });
+    assert.deepEqual(
+      again.map((w) => w.written),
+      [false, false, false, false, false],
+    );
+    await s.run();
+  });
+
+  it('writes nothing if a file does not match its pin', async (t) => {
+    const s = await scenario(t, {
+      snapshots: (m) => m.clear(),
+      record: (r) => (r.superseded[URLS.v3] = pin(OLD)),
+    });
+    await assert.rejects(
+      writeSnapshots('open-badge', { registry: s.registry, fetch: s.fetch }),
+      /No snapshots written:[^]*v3[^]*does not match its pin/,
+    );
+    assert.deepEqual(await snapshotsOf(s.registry), []);
+  });
+
+  it('never replaces a snapshot with other content', async (t) => {
+    const name = snapshotName(pin(FILES[URLS.vct]));
+    const s = await scenario(t, {
+      snapshots: (m) => {
+        m.clear();
+        m.set(name, OLD);
+      },
+    });
+    await assert.rejects(
+      writeSnapshots('open-badge', { registry: s.registry, fetch: s.fetch }),
+      /exists with other content/,
+    );
+    assert.deepEqual(await snapshotsOf(s.registry), [name]);
+    assert.deepEqual(await readFile(join(s.registry, 'snapshots', name)), OLD);
   });
 });
 
@@ -483,6 +770,17 @@ describe('currentPins', () => {
     assert.deepEqual(pins, registryRecord(FILES));
   });
 
+  it('keeps registered, supersededBy and since', async (t) => {
+    const s = await scenario(t, {
+      record: (r) => Object.assign(r, { registered: '2026-01-02' }, supersede(IDS[0])(r)),
+    });
+    const pins = await currentPins('open-badge', { registry: s.registry, fetch: s.fetch });
+    assert.deepEqual(
+      [pins.registered, pins.supersededBy, pins.since],
+      ['2026-01-02', IDS[0], '2026-12-03'],
+    );
+  });
+
   it('pins a new record from its schema-meta.json URL', async (t) => {
     const s = await scenario(t);
     const pins = await currentPins('new-type', {
@@ -491,6 +789,7 @@ describe('currentPins', () => {
       fetch: s.fetch,
     });
     assert.deepEqual(pins, { ...registryRecord(FILES), superseded: {} });
+    assert.equal(pins.registered, new Date().toISOString().slice(0, 10));
   });
 
   it('names the URL that cannot be fetched', async (t) => {

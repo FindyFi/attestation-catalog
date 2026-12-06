@@ -2,8 +2,13 @@
 // schema files, superseded schema files and rulebook, checks them against the registry's
 // pins and the catalogue's policy, and returns the catalogue object. Any failure fails the
 // whole build, and nothing is written.
+//
+// Every pin has a snapshot, registry/snapshots/<hex SHA-256>, a byte-exact copy of the
+// pinned file. A current record's files must still be published as pinned. A superseded
+// record's files, and the superseded URLs inside any record, may have changed or gone:
+// that is a warning, and the snapshot is used.
 import { createHash } from 'node:crypto';
-import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { link, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 import { schemaMetaErrors, validator } from './schema-meta.js';
@@ -17,11 +22,15 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const PIN = { type: 'string', pattern: '^sha256-[A-Za-z0-9+/]{43}=$' };
 const HTTPS_URI = { type: 'string', format: 'uri', pattern: '^https://' };
 const PINS = { type: 'object', propertyNames: HTTPS_URI, additionalProperties: PIN };
+const DATE = { type: 'string', format: 'date' };
 
 const registryRecordErrors = validator({
   type: 'object',
   properties: {
     id: { type: 'string', format: 'uuid' },
+    registered: DATE,
+    supersededBy: { type: 'string', format: 'uuid' },
+    since: DATE,
     schemaMeta: {
       type: 'object',
       properties: { uri: HTTPS_URI, integrity: PIN },
@@ -31,7 +40,8 @@ const registryRecordErrors = validator({
     schemas: { ...PINS, minProperties: 1 },
     superseded: PINS,
   },
-  required: ['id', 'schemaMeta', 'schemas'],
+  required: ['id', 'registered', 'schemaMeta', 'schemas'],
+  dependentRequired: { supersededBy: ['since'], since: ['supersededBy'] },
   additionalProperties: false,
 });
 
@@ -49,6 +59,12 @@ export class BuildError extends Error {
 export const pin = (bytes) => `sha256-${createHash('sha256').update(bytes).digest('base64')}`;
 
 export const withoutFragment = (uri) => uri.split('#')[0];
+
+// The file name of a pin's snapshot: the SHA-256 in hex.
+export const snapshotName = (integrity) =>
+  Buffer.from(integrity.slice('sha256-'.length), 'base64').toString('hex');
+
+const snapshotCommand = (slug) => `node src/build/catalogue.js --snapshot ${slug}`;
 
 const isHttps = (uri) => {
   try {
@@ -139,8 +155,8 @@ async function readRegistry(registry) {
   return { anchors, records, errors };
 }
 
-// Fetches a pinned file and compares its bytes with the pin.
-async function getPinned(url, expected, options) {
+// Fetches a file and compares its bytes with the pin.
+async function getLive(url, expected, options) {
   const bytes = await get(url, options);
   const integrity = pin(bytes);
   if (integrity !== expected) {
@@ -148,7 +164,40 @@ async function getPinned(url, expected, options) {
       `content does not match its pin: registered ${expected}, published ${integrity}`,
     );
   }
-  return { bytes, integrity };
+  return bytes;
+}
+
+// Reads the snapshot of a pin and checks that its bytes match its name.
+async function readSnapshot(expected, { snapshots, slug }) {
+  const path = join(snapshots, snapshotName(expected));
+  let bytes;
+  try {
+    bytes = await readFile(path);
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw new Problem(`snapshot ${path}: ${e.message}`);
+    throw new Problem(`has no snapshot ${path}; run ${snapshotCommand(slug)}`);
+  }
+  const integrity = pin(bytes);
+  if (integrity !== expected) {
+    throw new Problem(
+      `snapshot ${path} does not match its name (its content is ${integrity}); delete it and run ${snapshotCommand(slug)}`,
+    );
+  }
+  return bytes;
+}
+
+// Returns a pinned file's bytes. Its snapshot must exist and match. The published file
+// must match its pin too, unless `lenient`: then a failed fetch or changed content is a
+// warning, and the snapshot is used.
+async function getPinned(url, expected, options) {
+  const snapshot = await readSnapshot(expected, options);
+  try {
+    return { bytes: await getLive(url, expected, options), integrity: expected };
+  } catch (e) {
+    if (!(e instanceof Problem) || !options.lenient) throw e;
+    options.warn(`warning: ${options.slug}: ${url}: ${e.message}; using the snapshot`);
+    return { bytes: snapshot, integrity: expected };
+  }
 }
 
 // Fetches and checks SD-JWT VC Type Metadata: pinned, JSON, and its vct is its URL.
@@ -166,7 +215,11 @@ async function getTypeMetadata(url, expected, options) {
   return { metadata, integrity };
 }
 
-async function checkRecord(slug, registered, anchors, options) {
+async function checkRecord(slug, registered, anchors, context) {
+  const superseded = registered.supersededBy !== undefined;
+  // A superseded record's own files may have changed or gone; so may superseded URLs.
+  const options = { ...context, slug, lenient: superseded };
+  const lenient = { ...options, lenient: true };
   const errors = [];
   const fail = (url, message) => errors.push(`${slug}: ${url}: ${message}`);
   const attempt = async (url, fn) => {
@@ -221,7 +274,14 @@ async function checkRecord(slug, registered, anchors, options) {
     );
   }
 
-  await attempt(schemaMeta.rulebookURI, () => get(schemaMeta.rulebookURI, options));
+  await attempt(schemaMeta.rulebookURI, async () => {
+    try {
+      await get(schemaMeta.rulebookURI, options);
+    } catch (e) {
+      if (!(e instanceof Problem) || !superseded) throw e;
+      options.warn(`warning: ${slug}: ${schemaMeta.rulebookURI}: ${e.message}`);
+    }
+  });
 
   const pinned = registered.schemas;
   const published = new Set(schemaMeta.schemaURIs.map((s) => s.uri));
@@ -249,10 +309,10 @@ async function checkRecord(slug, registered, anchors, options) {
     ),
   );
 
-  const superseded = await Promise.all(
+  const supersededUris = await Promise.all(
     Object.entries(registered.superseded ?? {}).map(([uri, expected]) =>
       attempt(uri, async () => {
-        const { metadata, integrity } = await getTypeMetadata(uri, expected, options);
+        const { metadata, integrity } = await getTypeMetadata(uri, expected, lenient);
         return { uri, integrity, ...pick(metadata, ['name']) };
       }),
     ),
@@ -263,12 +323,56 @@ async function checkRecord(slug, registered, anchors, options) {
     errors,
     record: {
       slug,
+      registered: registered.registered,
+      status: superseded ? 'superseded' : 'current',
+      ...pick(registered, ['supersededBy', 'since']),
       schemaMeta,
       source: { uri: source.uri, integrity: source.integrity },
       schemas,
-      superseded,
+      superseded: supersededUris,
     },
   };
+}
+
+// Checks the version chains: supersededBy names another registered record, a record has at
+// most one predecessor, and no chain loops.
+function chainErrors(records) {
+  const errors = [];
+  const slugOf = new Map(records.map(([slug, r]) => [r.id, slug]));
+  const next = new Map();
+  const predecessors = new Map();
+  for (const [slug, r] of records) {
+    if (r.supersededBy === undefined) continue;
+    const where = `${slug}: registry/records/${slug}.json: supersededBy ${r.supersededBy}`;
+    if (r.supersededBy === r.id) errors.push(`${where} is the record itself`);
+    else if (!slugOf.has(r.supersededBy)) errors.push(`${where} is not a registered record`);
+    else {
+      next.set(r.id, r.supersededBy);
+      predecessors.set(r.supersededBy, [...(predecessors.get(r.supersededBy) ?? []), slug]);
+    }
+  }
+  for (const [id, slugs] of predecessors) {
+    if (slugs.length > 1) {
+      errors.push(
+        `${slugs.join(', ')}: registry/records: all are superseded by ${slugOf.get(id)} (${id}); a record has at most one predecessor`,
+      );
+    }
+  }
+  const reported = new Set();
+  for (const start of next.keys()) {
+    const path = [];
+    let id = start;
+    while (id !== undefined && !path.includes(id)) {
+      path.push(id);
+      id = next.get(id);
+    }
+    if (id !== start || reported.has(start)) continue;
+    path.forEach((p) => reported.add(p));
+    errors.push(
+      `${path.map((p) => slugOf.get(p)).join(', ')}: registry/records: supersededBy forms a cycle`,
+    );
+  }
+  return errors;
 }
 
 // Builds the catalogue object, or throws a BuildError listing every failed check.
@@ -293,11 +397,13 @@ export async function build({
   for (const [id, slugs] of bySlug((r) => [r.id])) {
     errors.push(`${slugs.join(', ')}: registry/records: id ${id} is registered more than once`);
   }
-  for (const [uri, slugs] of bySlug((r) => Object.keys(r.schemas).map(withoutFragment))) {
+  const uris = (r) => [...Object.keys(r.schemas), ...Object.keys(r.superseded ?? {})];
+  for (const [uri, slugs] of bySlug((r) => new Set(uris(r).map(withoutFragment)))) {
     errors.push(`${slugs.join(', ')}: ${uri}: the schema is registered in more than one record`);
   }
+  errors.push(...chainErrors(records));
 
-  const options = { fetch, timeoutMs, warn };
+  const options = { fetch, timeoutMs, warn, snapshots: join(registry, 'snapshots') };
   const results = await Promise.all(
     records.map(([slug, record]) => checkRecord(slug, record, anchors, options)),
   );
@@ -333,7 +439,9 @@ export async function buildCatalogue({ out = 'dist/catalogue.json', ...options }
 
 // Returns a registry record with the current hashes of a record's files: its
 // schema-meta.json (from `uri`, or the registered one), every schema it lists, and every
-// superseded URL already in the registry file. For registering or updating a record.
+// superseded URL already in the registry file. Keeps `registered`, `supersededBy` and
+// `since` from the registry file; a new record is registered today. For registering or
+// updating a record.
 export async function currentPins(
   slug,
   {
@@ -342,6 +450,7 @@ export async function currentPins(
     fetch = globalThis.fetch,
     timeoutMs = DEFAULT_TIMEOUT_MS,
     warn = console.warn,
+    now = () => new Date(),
   } = {},
 ) {
   if (!SLUG.test(slug)) throw new Error(`${slug}: not a slug (a-z, 0-9 and single hyphens)`);
@@ -382,8 +491,85 @@ export async function currentPins(
     );
   return {
     id: schemaMeta.record.id,
+    registered: registered.registered ?? now().toISOString().slice(0, 10),
+    ...pick(registered, ['supersededBy', 'since']),
     schemaMeta: { uri: source, integrity: schemaMeta.integrity },
     schemas: await pinsOf(schemaURIs.map((s) => s.uri)),
     superseded: await pinsOf(Object.keys(registered.superseded ?? {})),
   };
+}
+
+// Fetches every file a registered record pins (schema-meta.json, schemas, superseded
+// URLs), checks each against its pin, and writes registry/snapshots/<hex SHA-256>. Writes
+// nothing unless every file matches its pin and every existing snapshot has the same
+// bytes. Each snapshot is written through a temporary file and a hard link, so it appears
+// whole and an existing file is never replaced. Returns [{ uri, path, written }].
+export async function writeSnapshots(
+  slug,
+  {
+    registry = 'registry',
+    fetch = globalThis.fetch,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    warn = console.warn,
+  } = {},
+) {
+  if (!SLUG.test(slug)) throw new Error(`${slug}: not a slug (a-z, 0-9 and single hyphens)`);
+  const path = join(registry, 'records', `${slug}.json`);
+  let registered;
+  try {
+    registered = JSON.parse(await readFile(path, 'utf8'));
+    const problem = registryRecordErrors(registered);
+    if (problem) throw new Error(`not a valid registry record: ${problem}`);
+  } catch (e) {
+    throw new Error(`${slug}: ${path}: ${e.message}`, { cause: e });
+  }
+  const snapshots = join(registry, 'snapshots');
+  const pins = [
+    [registered.schemaMeta.uri, registered.schemaMeta.integrity],
+    ...Object.entries(registered.schemas),
+    ...Object.entries(registered.superseded ?? {}),
+  ];
+  const options = { fetch, timeoutMs, warn };
+  const errors = [];
+  const files = await Promise.all(
+    pins.map(async ([uri, expected]) => {
+      const file = { uri, path: join(snapshots, snapshotName(expected)), written: false };
+      try {
+        file.bytes = await getLive(uri, expected, options);
+      } catch (e) {
+        if (!(e instanceof Problem)) throw e;
+        errors.push(`${slug}: ${uri}: ${e.message}`);
+        return file;
+      }
+      try {
+        const existing = await readFile(file.path);
+        if (!existing.equals(file.bytes)) {
+          errors.push(`${slug}: ${uri}: ${file.path} exists with other content; delete it first`);
+        }
+        file.exists = true;
+      } catch (e) {
+        if (e.code !== 'ENOENT') throw e;
+      }
+      return file;
+    }),
+  );
+  if (errors.length > 0) {
+    throw new Error(`No snapshots written:\n${errors.map((e) => `  ${e}`).join('\n')}`);
+  }
+
+  await mkdir(snapshots, { recursive: true });
+  for (const file of files) {
+    if (file.exists) continue;
+    const temporary = `${file.path}.${process.pid}.tmp`;
+    try {
+      await writeFile(temporary, file.bytes);
+      await link(temporary, file.path);
+      file.written = true;
+    } catch (e) {
+      if (e.code !== 'EEXIST' || !(await readFile(file.path)).equals(file.bytes)) throw e;
+    } finally {
+      await rm(temporary, { force: true });
+    }
+  }
+  return files.map(({ uri, path, written }) => ({ uri, path, written }));
 }

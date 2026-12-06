@@ -8,6 +8,8 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { parse } from 'yaml';
 
+import { historyOf, noticesFor } from '../src/catalogue.js';
+
 const readJson = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url)));
 
 const schema = await readJson('../spec/schema-meta.schema.json');
@@ -125,6 +127,88 @@ describe('spec/openapi.yml', () => {
 
   it('takes SchemaMeta from spec/schema-meta.schema.json', () => {
     assert.equal(openapi.components.schemas.SchemaMeta.$ref, 'schema-meta.schema.json');
+  });
+
+  it('puts optional notices beside data in the record and list payloads', () => {
+    const { schemas } = openapi.components;
+    for (const name of ['SignedSchemaPayload', 'SignedSchemaListPayload']) {
+      assert.equal(schemas[name].properties.notices.$ref, '#/components/schemas/Notices');
+      assert.deepEqual(schemas[name].required, ['iss', 'iat', 'data']);
+    }
+    assert.deepEqual(Object.keys(schemas.Notice.properties), [
+      'type',
+      'schemaId',
+      'uri',
+      'supersededBy',
+      'latest',
+      'since',
+      'href',
+    ]);
+    assert.deepEqual(schemas.Notice.required, ['type', 'schemaId', 'latest', 'href']);
+  });
+
+  it('sends a Link header with the record and list responses', () => {
+    for (const path of ['/schemas', '/schemas/{schemaId}']) {
+      const { headers } = openapi.paths[path].get.responses['200'];
+      assert.equal(headers.Link.$ref, '#/components/headers/Link');
+    }
+    const link = openapi.components.headers.Link.description;
+    assert.match(link, /latest-version/);
+    assert.match(link, /successor-version/);
+    assert.match(link, /RFC 5829/);
+  });
+
+  it('defines GET /schemas/{schemaId}/history with a signed SchemaHistory', () => {
+    const history = openapi.paths['/schemas/{schemaId}/history'];
+    assert.deepEqual(Object.keys(history), ['parameters', 'get']);
+    assert.deepEqual(Object.keys(history.get.responses), ['200', '304', '400', '404', '429']);
+    const payload = openapi.components.schemas.SignedSchemaHistoryPayload;
+    assert.equal(payload.properties.data.$ref, '#/components/schemas/SchemaHistory');
+  });
+
+  it('states that a new VCT release is a new record', () => {
+    assert.match(openapi.info.description, /each VCT URL is its own record/i);
+    assert.match(openapi.info.description, /new VCT\s+release, even a patch, is a new record/);
+    assert.match(openapi.paths['/schemas'].get.description, /only current records/);
+  });
+
+  it('matches what src/catalogue.js gives as notices and history', () => {
+    const meta = record;
+    const id = (n) => `${n}0000000-0000-4000-8000-000000000000`;
+    const entry = (n, extra, superseded = []) => ({
+      registered: '2026-12-06',
+      ...extra,
+      schemaMeta: {
+        ...meta,
+        id: id(n),
+        schemaURIs: [{ ...meta.schemaURIs[0], uri: `https://t.example/v${n}` }],
+      },
+      superseded: superseded.map((uri) => ({ uri })),
+    });
+    const catalogue = {
+      records: [
+        entry(1, { supersededBy: id(2), since: '2026-12-01' }, ['https://t.example/v0']),
+        entry(2, {}),
+      ],
+    };
+    const rewrite = (node) =>
+      JSON.parse(JSON.stringify(node).replaceAll('#/components/schemas/', '#/$defs/'));
+    const check = (name) => {
+      const local = new Ajv2020({ allErrors: true, strict: false });
+      addFormats(local);
+      // SchemaMeta refers to an external file, and these don't use it.
+      const schemas = rewrite(openapi.components.schemas);
+      delete schemas.SchemaMeta;
+      return local.compile({ ...schemas[name], $defs: schemas });
+    };
+    const notices = check('Notices');
+    const issuer = 'https://catalog.digicredential.eu';
+    for (const uri of [undefined, 'https://t.example/v0', 'https://t.example/v1']) {
+      const n = noticesFor(catalogue, { record: catalogue.records[0], uri, issuer });
+      assert.ok(notices(n), JSON.stringify(notices.errors));
+    }
+    const history = check('SchemaHistory');
+    assert.ok(history(historyOf(catalogue, id(2))), JSON.stringify(history.errors));
   });
 
   it('resolves every internal $ref', () => {

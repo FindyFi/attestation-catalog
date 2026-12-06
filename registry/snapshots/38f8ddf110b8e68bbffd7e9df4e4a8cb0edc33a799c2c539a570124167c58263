@@ -1,0 +1,20 @@
+{
+  "id": "9127a551-51c9-42bb-81e6-d8369a7755f1",
+  "version": "0.1.0",
+  "rulebookURI": "https://openbadge.digicredential.eu/rulebooks/student-status/0.1/rulebook-student-status.html",
+  "trustedAuthorities": [
+    {
+      "frameworkType": "openid_federation",
+      "value": "https://findy.trustregistry.eu"
+    }
+  ],
+  "attestationLoS": "iso_18045_basic",
+  "bindingType": "key",
+  "supportedFormats": ["dc+sd-jwt"],
+  "schemaURIs": [
+    {
+      "formatIdentifier": "dc+sd-jwt",
+      "uri": "https://openbadge.digicredential.eu/credentials/student-status/3.1.0/StudentStatusVCT.json"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "db9578a5-ce26-48e2-a84e-26c5321a259b",
+  "version": "0.1.0",
+  "rulebookURI": "https://ips.digicredential.eu/rulebooks/patient-summary/0.1/rulebook-patient-summary.html",
+  "trustedAuthorities": [
+    {
+      "frameworkType": "openid_federation",
+      "value": "https://findy.trustregistry.eu"
+    }
+  ],
+  "attestationLoS": "iso_18045_moderate",
+  "bindingType": "none",
+  "supportedFormats": ["dc+sd-jwt"],
+  "schemaURIs": [
+    {
+      "formatIdentifier": "dc+sd-jwt",
+      "uri": "https://ips.digicredential.eu/credentials/1.0.0/PatientSummary.json"
+    }
+  ]
+}

@@ -113,7 +113,9 @@ async function readRegistry(registry) {
   const records = [];
   let files = [];
   try {
-    files = (await readdir(recordsDir)).filter((f) => f.endsWith('.json')).sort();
+    files = (await readdir(recordsDir))
+      .filter((f) => f.endsWith('.json'))
+      .sort((a, b) => (a.slice(0, -5) < b.slice(0, -5) ? -1 : 1));
   } catch (e) {
     errors.push(`${recordsDir}: ${e.message}`);
   }

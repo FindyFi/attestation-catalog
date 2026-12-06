@@ -109,3 +109,9 @@ port 2282. The signing key is never in the image: mount it when the container st
 `--user` makes the container run as the owner of the key file, which keeps the key at
 mode 600; pass the key as a file, not through an environment variable, which
 `docker inspect` shows.
+
+## Running in production
+
+[docs/hosting.md](docs/hosting.md) describes what a production deployment needs: TLS,
+the proxy, the signing key, closing the service port, and how a registry change reaches
+production.

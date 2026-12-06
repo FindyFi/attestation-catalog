@@ -106,7 +106,6 @@ function historyEntries(catalogue, record, latest) {
       });
     }
   }
-  }
   return entries.map((e) => ({ ...e, latest }));
 }
 

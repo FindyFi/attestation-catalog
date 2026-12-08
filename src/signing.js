@@ -55,21 +55,46 @@ async function importOrThrow(jwk, message) {
 }
 
 /**
+ * Reads and checks an EC P-256 private key, as loadSigner and the federation key need it.
+ * @param {object|string} value a JWK, its JSON, or a path to a file holding it
+ * @param {string} name names the key in error messages
+ * @returns {Promise<{ privateKey: CryptoKey, jwk: object }>} jwk: the public JWK as published
+ */
+export async function loadPrivateKey(value, name) {
+  const jwk = await readJwk(value, name);
+  if (!isP256(jwk) || typeof jwk.d !== 'string') {
+    throw new Error(`${name}: not an EC P-256 private key`);
+  }
+  // Importing also checks that d belongs to the point (x, y).
+  const privateKey = await importOrThrow(
+    { ...publicMembers(jwk), d: jwk.d },
+    `${name}: not a valid EC P-256 private key, or d does not match x and y`,
+  );
+  return { privateKey, jwk: await publish(jwk) };
+}
+
+/**
+ * Signs `payload` as a compact JWS with ES256 and the header `{alg, typ, kid}`.
+ * @param {object} payload a JSON object
+ * @param {{ privateKey: CryptoKey, kid: string, typ: string }} key
+ * @returns {Promise<string>}
+ */
+export async function signCompact(payload, { privateKey, kid, typ }) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw new TypeError('sign: the payload must be a JSON object');
+  }
+  return new CompactSign(new TextEncoder().encode(JSON.stringify(payload)))
+    .setProtectedHeader({ alg: ALG, typ, kid })
+    .sign(privateKey);
+}
+
+/**
  * Loads the signing key and, optionally, the published next key.
  * @param {{ key: object|string, nextKey?: object|string }} options
  * @returns {Promise<{ kid: string, jwks: { keys: object[] }, sign(payload: object): Promise<string> }>}
  */
 export async function loadSigner({ key, nextKey } = {}) {
-  const jwk = await readJwk(key, 'signing key');
-  if (!isP256(jwk) || typeof jwk.d !== 'string') {
-    throw new Error('signing key: not an EC P-256 private key');
-  }
-  // Importing also checks that d belongs to the point (x, y).
-  const privateKey = await importOrThrow(
-    { ...publicMembers(jwk), d: jwk.d },
-    'signing key: not a valid EC P-256 private key, or d does not match x and y',
-  );
-  const current = await publish(jwk);
+  const { privateKey, jwk: current } = await loadPrivateKey(key, 'signing key');
   const kid = current.kid;
 
   const keys = [current];
@@ -89,18 +114,11 @@ export async function loadSigner({ key, nextKey } = {}) {
   return Object.freeze({
     kid,
     jwks,
-    async sign(payload) {
-      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-        throw new TypeError('sign: the payload must be a JSON object');
-      }
-      return new CompactSign(new TextEncoder().encode(JSON.stringify(payload)))
-        .setProtectedHeader({ alg: ALG, typ: 'JWT', kid })
-        .sign(privateKey);
-    },
+    sign: (payload) => signCompact(payload, { privateKey, kid, typ: 'JWT' }),
   });
 }
 
-function deepFreeze(value) {
+export function deepFreeze(value) {
   for (const v of Object.values(value)) if (v && typeof v === 'object') deepFreeze(v);
   return Object.freeze(value);
 }

@@ -78,10 +78,10 @@ describe('spec/openapi.yml', () => {
     assert.match(openapi.openapi, /^3\.1\./);
   });
 
-  it('serves the API under /v1 at catalog.digicredential.eu', () => {
+  it('serves the API under /v1 at test.catalog.findy.fi', () => {
     assert.deepEqual(
       openapi.servers.map((s) => s.url),
-      ['https://catalog.digicredential.eu/v1'],
+      ['https://test.catalog.findy.fi/v1'],
     );
   });
 
@@ -202,7 +202,7 @@ describe('spec/openapi.yml', () => {
       return local.compile({ ...schemas[name], $defs: schemas });
     };
     const notices = check('Notices');
-    const issuer = 'https://catalog.digicredential.eu';
+    const issuer = 'https://test.catalog.findy.fi';
     for (const uri of [undefined, 'https://t.example/v0', 'https://t.example/v1']) {
       const n = noticesFor(catalogue, { record: catalogue.records[0], uri, issuer });
       assert.ok(notices(n), JSON.stringify(notices.errors));

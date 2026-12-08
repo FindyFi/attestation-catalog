@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t">
+  <title id="t">Attestation catalogue</title>
+  <!-- Index cards in a catalogue drawer, the front one checked. Colours: #0a00be indigo,
+       #0038ff blue, #00c7ff sky, #4ffaff aqua. -->
+  <rect x="12" y="10" width="40" height="22" rx="3" fill="#00c7ff"/>
+  <rect x="15" y="5" width="12" height="9" rx="2.5" fill="#00c7ff"/>
+  <rect x="9" y="16" width="46" height="18" rx="3" fill="#4ffaff"/>
+  <rect x="34" y="11" width="12" height="9" rx="2.5" fill="#4ffaff"/>
+  <rect x="5" y="24" width="54" height="35" rx="7" fill="#0a00be"/>
+  <rect x="20" y="31" width="24" height="14" rx="3" fill="#fff"/>
+  <path d="M26.5 38.2l3.5 3.5 7-7" fill="none" stroke="#0038ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25 52h14" stroke="#4ffaff" stroke-width="4" stroke-linecap="round"/>
+</svg>

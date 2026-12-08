@@ -44,6 +44,9 @@ header.site {
   border-bottom: 1px solid var(--line);
 }
 header.site a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   text-decoration: none;
 }
 footer,

@@ -2,8 +2,8 @@
 
 The catalogue of attestations of Findynet Cooperative, following EC TS11 v1.0.1,
 _Specification of interfaces and formats for the catalogue of attributes and the
-catalogue of attestations_, sections 4 and 5. It will be served at
-`https://catalog.digicredential.eu`.
+catalogue of attestations_, sections 4 and 5. It is served at
+`https://test.catalog.findy.fi` during early development.
 
 It lists SD-JWT VC types. Each type has a human-readable Attestation Rulebook and a
 machine-readable `SchemaMeta` record, which the type's maintainer publishes at HTTPS
@@ -32,6 +32,7 @@ curl 'localhost:2282/v1/schemas?supportedFormats=dc%2Bsd-jwt'   # filter; send +
 curl localhost:2282/v1/schemas/<schemaId>                       # one record
 curl localhost:2282/v1/schemas/<schemaId>/history               # a record's versions
 curl localhost:2282/.well-known/jwks.json                       # the signing keys
+curl localhost:2282/.well-known/openid-federation               # entity configuration
 ```
 
 Replace `localhost:2282` with the catalogue's address. The `/v1/schemas` list shows each
@@ -47,6 +48,34 @@ indented JSON (it does not verify anything). To verify a response:
 2. Fetch the JWKS and pick the key with that `kid`. The `kid` is the key's RFC 7638
    thumbprint.
 3. Verify the JWS with that key using any JOSE library (ES256).
+
+### Getting the keys through OpenID Federation
+
+The catalogue is an OpenID Federation entity. Its Entity Identifier is its base URL, the
+`iss` of every response, and `https://test.catalog.findy.fi` is a subordinate of the
+trust anchor `https://findy.trustregistry.eu`. A verifier that trusts that anchor can get
+the keys through a trust chain instead of trusting `x-jku-url`:
+
+1. Ask the trust anchor's resolve endpoint for the catalogue:
+
+   ```sh
+   curl -s 'https://findy.trustregistry.eu/resolve?sub=https%3A%2F%2Ftest.catalog.findy.fi&trust_anchor=https%3A%2F%2Ffindy.trustregistry.eu' \
+     | npm run -s decode
+   ```
+
+2. Verify the answer with the trust anchor's key, which you already trust. Its `sub` is
+   the catalogue.
+3. Its `metadata.attestation_catalog.jwks` are the keys that verify the catalogue's
+   responses. Pick one by `kid` as above.
+
+To build the chain yourself, fetch the catalogue's entity configuration
+(`/.well-known/openid-federation`) and the trust anchor's subordinate statement about it
+(`federation_fetch_endpoint` in the anchor's own entity configuration, with
+`?sub=<the catalogue>`). Verify the subordinate statement with the anchor's key and the
+entity configuration with the key in the statement's `jwks`. The entity configuration
+is signed with a federation key of its own; the response keys are in its
+`metadata.attestation_catalog.jwks`. `attestation_catalog` is this catalogue's own entity
+type: OpenID Federation has none for a catalogue of attestations.
 
 ### Limits (TS11 section 5.6)
 
@@ -93,7 +122,10 @@ Environment: `PORT` (default 2282), `CATALOG_ISSUER` (the catalogue's base URL),
 `CATALOG_SIGNING_KEY` (private signing JWK, a file path or the JSON; required),
 `CATALOG_NEXT_KEY` (next public JWK, published before a rotation), `CATALOG_TRUST_PROXY`
 (reverse proxy hops, default 0; set it behind a proxy so rate limits see client
-addresses) and `CATALOG_RATE_LIMIT` (requests a minute per IP, default 60).
+addresses), `CATALOG_RATE_LIMIT` (requests a minute per IP, default 60), and
+`CATALOG_FEDERATION` with `CATALOG_FEDERATION_KEY` (the OpenID Federation config file and
+the federation key; without them there is no `/.well-known/openid-federation`, see
+[docs/hosting.md](docs/hosting.md)).
 
 ### Container
 

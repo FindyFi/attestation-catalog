@@ -1,7 +1,7 @@
 # Hosting the catalogue
 
 This describes what a production deployment of the catalogue needs, whatever the host. It
-ends with one example: the early-development deployment of `catalog.digicredential.eu`.
+ends with one example: the early-development deployment of `test.catalog.findy.fi`.
 
 ## What the service needs
 
@@ -17,15 +17,17 @@ ends with one example: the early-development deployment of `catalog.digicredenti
 
 ## Environment
 
-| Variable              | Production value                                                                              |
-| --------------------- | --------------------------------------------------------------------------------------------- |
-| `PORT`                | the port the reverse proxy forwards to (default 2282)                                         |
-| `CATALOG_ISSUER`      | the public base URL, e.g. `https://catalog.example.org`; it becomes `iss` and the `x-jku-url` |
-| `CATALOG_SIGNING_KEY` | path to the private signing JWK                                                               |
-| `CATALOG_NEXT_KEY`    | path to the next public JWK, only during a key rotation                                       |
-| `CATALOG_TRUST_PROXY` | the number of reverse proxies in front of the service, usually `1`                            |
-| `CATALOG_RATE_LIMIT`  | requests a minute per client on `/v1` (default 60)                                            |
-| `NODE_ENV`            | `production`                                                                                  |
+| Variable                 | Production value                                                                              |
+| ------------------------ | --------------------------------------------------------------------------------------------- |
+| `PORT`                   | the port the reverse proxy forwards to (default 2282)                                         |
+| `CATALOG_ISSUER`         | the public base URL, e.g. `https://catalog.example.org`; it becomes `iss` and the `x-jku-url` |
+| `CATALOG_SIGNING_KEY`    | path to the private signing JWK                                                               |
+| `CATALOG_NEXT_KEY`       | path to the next public JWK, only during a key rotation                                       |
+| `CATALOG_TRUST_PROXY`    | the number of reverse proxies in front of the service, usually `1`                            |
+| `CATALOG_RATE_LIMIT`     | requests a minute per client on `/v1` (default 60)                                            |
+| `CATALOG_FEDERATION`     | path to the OpenID Federation config (below); without it, no entity configuration             |
+| `CATALOG_FEDERATION_KEY` | path to the private federation JWK; set with `CATALOG_FEDERATION`                             |
+| `NODE_ENV`               | `production`                                                                                  |
 
 The service resolves `dist/` against its working directory: start it from the checkout.
 
@@ -48,9 +50,67 @@ To rotate the key:
 1. Generate the next key and keep its public half:
    `node scripts/keygen.js next-key.jwk > next-key.pub.jwk`.
 2. Set `CATALOG_NEXT_KEY=next-key.pub.jwk` and restart. The JWKS now lists both keys.
-3. Wait at least as long as verifiers cache the JWKS (its `Cache-Control` is one hour).
+3. Wait at least as long as verifiers cache the keys: one hour for the JWKS (its
+   `Cache-Control`), and with a federation, one day, as long as the entity configuration
+   that carries them is valid.
 4. Point `CATALOG_SIGNING_KEY` at `next-key.jwk`, unset `CATALOG_NEXT_KEY` and restart.
    Responses signed with the old key no longer verify; clients fetch them again.
+
+## OpenID Federation
+
+The catalogue can be an OpenID Federation 1.0 entity under one or more superiors,
+usually a trust anchor. Its Entity Identifier is `CATALOG_ISSUER`, which must then be an
+https URL. It serves its entity configuration at `/.well-known/openid-federation`: valid
+for a day, signed again every hour, with the response keys in
+`metadata.attestation_catalog.jwks`.
+
+The entity configuration is signed with a **federation key**, separate from the signing
+key. The superior pins the federation key in its subordinate statement, so the signing
+key can rotate without involving the superior. Generate it like the signing key:
+
+```sh
+node scripts/keygen.js /path/outside/the/checkout/federation-key.jwk
+```
+
+Write the **config**, a JSON file next to it, naming the superiors and the organisation
+information to publish in `federation_entity` (any of OpenID Federation's members, such as
+`organization_name`, `display_name`, `description`, `keywords`, `contacts`,
+`organization_uri`, `information_uri`, `policy_uri`, `logo_uri`):
+
+```json
+{
+  "authority_hints": ["https://ta.example.org"],
+  "federation_entity": {
+    "organization_name": "Example Cooperative",
+    "display_name": "Example catalogue of attestations",
+    "description": "Signed SchemaMeta records of the attestation types we catalogue.",
+    "keywords": ["attestation catalogue", "EC TS11", "SD-JWT VC"],
+    "contacts": ["catalogue@example.org"],
+    "logo_uri": "https://catalog.example.org/logo.png"
+  }
+}
+```
+
+The catalogue serves its logo at `/logo.png` (512 × 512) and `/logo.svg`; point `logo_uri`
+at the PNG, which clients without SVG support can show too, or at a logo of your own.
+
+Set `CATALOG_FEDERATION` to the config and `CATALOG_FEDERATION_KEY` to the key, and
+restart. Then ask each superior's operator to register the catalogue as a subordinate:
+
+- **Entity Identifier:** `CATALOG_ISSUER`.
+- **Key:** the public federation JWK that `keygen.js` printed, which is also the `jwks` of
+  the entity configuration.
+- **No `attestation_catalog` metadata in the subordinate statement.** A superior's
+  `metadata` overrides the entity's own, so keys copied into it would go stale at the next
+  rotation of the signing key. Registration tools that copy an entity's metadata into the
+  statement need it removed.
+
+Check with the superior's resolve endpoint that it returns the catalogue's metadata, and
+that its `attestation_catalog.jwks` verifies a response from `/v1/schemas`.
+
+To rotate the federation key: generate the next key, have each superior add its public
+key to the subordinate statement, point `CATALOG_FEDERATION_KEY` at it and restart, wait
+a day, and have the superiors remove the old key.
 
 ## The reverse proxy
 
@@ -110,6 +170,9 @@ module.exports = {
         CATALOG_ISSUER: 'https://catalog.example.org',
         CATALOG_SIGNING_KEY: '/path/outside/the/checkout/signing-key.jwk',
         CATALOG_TRUST_PROXY: '1',
+        // with a federation (see OpenID Federation above):
+        CATALOG_FEDERATION: '/path/outside/the/checkout/federation.json',
+        CATALOG_FEDERATION_KEY: '/path/outside/the/checkout/federation-key.jwk',
       },
     },
   ],
@@ -164,20 +227,27 @@ by `CATALOG_ISSUER`:
   request made on the host, directly to the port, still gets `200` during that minute,
   which shows that the limit counts clients, not the proxy.
 - The service's port, from outside: no connection.
+- With a federation, `curl -s https://catalog.example.org/.well-known/openid-federation |
+npm run -s decode`: `iss` and `sub` are `CATALOG_ISSUER`, `authority_hints` names the
+  superiors, and `metadata.attestation_catalog.jwks` equals the JWKS. The superior's
+  resolve endpoint, asked for `CATALOG_ISSUER`, returns the same keys.
 - `https://catalog.example.org/`: the human-readable view.
 
-## Example: catalog.digicredential.eu during early development
+## Example: test.catalog.findy.fi during early development
 
-While the catalogue is a draft, `catalog.digicredential.eu` runs on a small Debian VM that
+While the catalogue is a draft, `test.catalog.findy.fi` runs on a small Debian VM that
 also hosts other Node.js services:
 
 - **Process:** the services run under one pm2, which systemd starts at boot. The catalogue
   is the pm2 app `catalog.digicredential.eu` on port 2282, from a checkout in the pm2
-  user's home directory. Its ecosystem file and signing key live in a mode-700 directory
-  outside the checkout.
+  user's home directory. Its ecosystem file, signing key, federation config and federation
+  key live in a mode-700 directory outside the checkout.
+- **Federation:** the catalogue is a subordinate of the trust anchor
+  `https://findy.trustregistry.eu`.
 - **Proxy:** nginx terminates TLS with a Let's Encrypt certificate (renewed by certbot's
   nginx plugin) and proxies the hostname to `127.0.0.1:2282`. The certificate also
-  covers four other names, which nginx redirects to `https://catalog.digicredential.eu`.
+  covers other names, `catalog.digicredential.eu` among them, which nginx redirects to
+  `https://test.catalog.findy.fi`, the catalogue's `CATALOG_ISSUER`.
 - **Firewall:** the cloud firewall blocks the services' ports, 2282 among them, from
   outside. Only nginx reaches them.
 - **Updates:** someone with SSH access runs the update commands above by hand.

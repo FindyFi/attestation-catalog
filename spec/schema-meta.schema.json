@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://catalog.digicredential.eu/schema-meta.schema.json",
+  "$id": "https://test.catalog.findy.fi/schema-meta.schema.json",
   "$comment": "EC TS11 v1.0.1 Annex A.2 (ts11-json-cat-attestations-data-model.json, eudi-doc-standards-and-technical-specifications commit bf3b6820c46aa4bffce48d7bb6493cdbb7cd4c34), changed as spec/README.md describes: JSON Schema 2020-12 instead of draft-04, $id instead of id, id required, isLOTE only with etsi_tl.",
   "title": "SchemaMeta",
   "description": "A common attestation schema data model",

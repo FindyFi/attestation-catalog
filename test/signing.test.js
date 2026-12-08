@@ -40,7 +40,7 @@ after(() => rm(dir, { recursive: true, force: true }));
 describe('loadSigner', () => {
   it('signs a payload that verifies against the JWKS', async () => {
     const signer = await loadSigner({ key: key.priv });
-    const payload = { iss: 'https://catalog.digicredential.eu', iat: 1765000000, data: [1] };
+    const payload = { iss: 'https://test.catalog.findy.fi', iat: 1765000000, data: [1] };
     const jws = await signer.sign(payload);
     const { payload: verified } = await jwtVerify(jws, createLocalJWKSet(signer.jwks));
     assert.deepEqual(verified, payload);

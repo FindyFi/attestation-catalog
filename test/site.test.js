@@ -246,15 +246,14 @@ describe('site', () => {
     assert.match(css, /\.entries li:target \.note/);
   });
 
-  it('ships the theme as plain CSS that a Jekyll site can import as SCSS', async () => {
+  it('ships the theme as one self-contained file that names its source and version', async () => {
     const css = await readFile(join(dir, 'findynet.css'), 'utf8');
     const first = css.match(/\/\*[\s\S]*?\*\//)[0];
     assert.ok(css.startsWith(first), 'starts with its comment');
     assert.match(first, /attestation-catalog src\/site\/findynet\.css/);
     assert.match(first, /\b\d+\.\d+\b/, 'a version x.y');
     const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
-    assert.ok(!/@import|url\(|#\{|\/\//.test(code), 'no @import, url(), interpolation or //');
-    assert.ok(!/[^\t\n -~]/.test(css), 'ASCII only');
+    assert.ok(!/@import|url\(/.test(code), 'no @import or url(): no external resources');
     // Primer pages are light only: no .markdown-body rule follows the colour scheme.
     for (const media of code.matchAll(/@media[^{]*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)) {
       assert.ok(!media[1].includes('.markdown-body'), media[0]);

@@ -1,9 +1,8 @@
-/*! Findynet touch 1.0 - source: attestation-catalog src/site/findynet.css
+/* Findynet touch 1.0 - source: attestation-catalog src/site/findynet.css
    A slight Findynet touch, laid over a page's own stylesheet: the colours of Findynet's
-   mark (#0a00be, #0038ff, #00c7ff, #4ffaff) and system fonts. No external resources.
-   Plain CSS that is also valid SCSS (no @import, no url()), so a Jekyll site can import
-   a byte-for-byte copy after its theme. Delete this file and its <link> to get the
-   neutral look back.
+   mark (#0a00be, #0038ff, #00c7ff, #4ffaff) and system fonts. No external resources
+   (no @import, no url()). Other sites serve a byte-for-byte copy, linked after their
+   theme's stylesheet. Delete this file and its <link> to get the neutral look back.
    - The catalogue's pages (header.site, main, footer over catalogue.css): light and
      dark, following prefers-color-scheme.
    - jekyll-theme-primer pages (.markdown-body): light only, like the theme. */

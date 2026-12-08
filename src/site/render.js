@@ -1,6 +1,7 @@
 // Renders the catalogue's static pages: pure functions from a catalogue to HTML strings.
-// No JavaScript and no external resources in the output (one inline-free stylesheet,
-// catalogue.css, written next to the pages).
+// No JavaScript and no external resources in the output: two stylesheets written next to
+// the pages, the neutral catalogue.css and a theme over it (findynet.css). Deleting the
+// theme's file and its <link> gives the neutral look back.
 import { anchorFor, chainOf, latestOf } from '../catalogue.js';
 
 export const esc = (value) =>
@@ -39,6 +40,7 @@ const layout = ({ title, root, body }) => `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <link rel="stylesheet" href="${root}catalogue.css">
+<link rel="stylesheet" href="${root}findynet.css">
 <link rel="icon" href="${root}logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${root}logo.png">
 </head>

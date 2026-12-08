@@ -43,9 +43,10 @@ const exists = (p) =>
   );
 
 describe('site', () => {
-  it('writes the index, a page per record, one stylesheet and the logo', async () => {
+  it('writes the index, a page per record, the stylesheets and the logo', async () => {
     assert.deepEqual((await readdir(dir)).sort(), [
       'catalogue.css',
+      'findynet.css',
       'index.html',
       'logo.png',
       'logo.svg',
@@ -73,7 +74,13 @@ describe('site', () => {
   it('has no scripts and no external resources', () => {
     for (const html of Object.values(pages)) {
       assert.ok(!/<script|<iframe|<(link|img)[^>]+(href|src)="https?:/i.test(html));
-      assert.ok(/<link rel="stylesheet" href="(\.\.\/)?catalogue\.css">/.test(html));
+      assert.deepEqual(
+        [...html.matchAll(/<link rel="stylesheet" href="([^"]*)">/g)].map((m) => m[1]),
+        html === pages.index
+          ? ['catalogue.css', 'findynet.css']
+          : ['../catalogue.css', '../findynet.css'],
+        'the theme after the neutral stylesheet',
+      );
       assert.ok(/<link rel="icon" href="(\.\.\/)?logo\.svg" type="image\/svg\+xml">/.test(html));
       assert.ok(/<img src="(\.\.\/)?logo\.svg" alt=""/.test(html));
     }
@@ -215,5 +222,77 @@ describe('site', () => {
     const css = await readFile(join(dir, 'catalogue.css'), 'utf8');
     assert.match(css, /\.history:has\(:target\) \.entries/);
     assert.match(css, /\.entries li:target \.note/);
+  });
+
+  it('ships the theme as plain CSS that a Jekyll site can import as SCSS', async () => {
+    const css = await readFile(join(dir, 'findynet.css'), 'utf8');
+    const first = css.match(/\/\*[\s\S]*?\*\//)[0];
+    assert.ok(css.startsWith(first), 'starts with its comment');
+    assert.match(first, /attestation-catalog src\/site\/findynet\.css/);
+    assert.match(first, /\b\d+\.\d+\b/, 'a version x.y');
+    const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.ok(!/@import|url\(|#\{|\/\//.test(code), 'no @import, url(), interpolation or //');
+    assert.ok(!/[^\t\n -~]/.test(css), 'ASCII only');
+    // Primer pages are light only: no .markdown-body rule follows the colour scheme.
+    for (const media of code.matchAll(/@media[^{]*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)) {
+      assert.ok(!media[1].includes('.markdown-body'), media[0]);
+    }
+  });
+
+  it('keeps text and links at 4.5:1 contrast or more, light and dark', async () => {
+    const vars = (css, dark) => {
+      const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+      const darkBlock = /@media \(prefers-color-scheme: dark\) \{\s*:root \{([^}]*)\}\s*\}/;
+      const blocks = [...code.replace(darkBlock, '').matchAll(/:root \{([^}]*)\}/g)].map(
+        (m) => m[1],
+      );
+      if (dark) blocks.push(code.match(darkBlock)[1]);
+      return Object.fromEntries(
+        blocks.flatMap((b) =>
+          [...b.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]),
+        ),
+      );
+    };
+    const neutral = await readFile(join(dir, 'catalogue.css'), 'utf8');
+    const theme = await readFile(join(dir, 'findynet.css'), 'utf8');
+    const hex = (all, value) => {
+      const ref = value.match(/^var\((--[\w-]+)\)$/);
+      if (ref) return hex(all, all[ref[1]]);
+      assert.match(value, /^#([0-9a-f]{3}){1,2}$/i, value);
+      const h = value.length === 4 ? value.replace(/\w/g, (c) => c + c) : value;
+      return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+    };
+    const luminance = (rgb) => {
+      const [r, g, b] = rgb.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const ratio = (a, b) => {
+      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    const check = (all, label, pairs) => {
+      for (const [fg, bg] of pairs) {
+        const r = ratio(hex(all, fg), hex(all, bg));
+        assert.ok(r >= 4.5, `${label}: ${fg} on ${bg} is ${r.toFixed(2)}:1`);
+      }
+    };
+    // The catalogue: its text colours on every background they appear on.
+    const texts = ['var(--fg)', 'var(--muted)', 'var(--link)', 'var(--heading)'];
+    const backgrounds = ['var(--bg)', 'var(--accent)', 'var(--warn-bg)'];
+    for (const dark of [false, true]) {
+      const all = { ...vars(neutral, dark), ...vars(theme, dark) };
+      check(
+        all,
+        dark ? 'dark' : 'light',
+        texts.flatMap((t) => backgrounds.map((b) => [t, b])),
+      );
+    }
+    // Primer pages: the constant colours on the theme's white, zebra rows and header cells.
+    const all = vars(theme, false);
+    check(all, 'primer', [
+      ...['var(--fn-blue)', 'var(--fn-indigo)', 'var(--fn-ink)'].flatMap((t) =>
+        ['#fff', '#f6f8fa', 'var(--fn-tint)'].map((b) => [t, b]),
+      ),
+    ]);
   });
 });

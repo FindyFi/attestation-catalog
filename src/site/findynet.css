@@ -1,0 +1,107 @@
+/*! Findynet touch 1.0 - source: attestation-catalog src/site/findynet.css
+   A slight Findynet touch, laid over a page's own stylesheet: the colours of Findynet's
+   mark (#0a00be, #0038ff, #00c7ff, #4ffaff) and system fonts. No external resources.
+   Plain CSS that is also valid SCSS (no @import, no url()), so a Jekyll site can import
+   a byte-for-byte copy after its theme. Delete this file and its <link> to get the
+   neutral look back.
+   - The catalogue's pages (header.site, main, footer over catalogue.css): light and
+     dark, following prefers-color-scheme.
+   - jekyll-theme-primer pages (.markdown-body): light only, like the theme. */
+
+/* The mark's colours and light tints of them. These never change with the colour
+   scheme: primer pages use them as they are. */
+:root {
+  --fn-indigo: #0a00be;
+  --fn-blue: #0038ff;
+  --fn-cyan: #00c7ff;
+  --fn-aqua: #4ffaff;
+  --fn-ink: #141a33;
+  --fn-tint: #eef3ff;
+  --fn-line: #c9d4f5;
+  --fn-stripe: linear-gradient(90deg, #0a00be, #0038ff 40%, #00c7ff 75%, #4ffaff);
+}
+
+/* The catalogue's variables (catalogue.css), light. */
+:root {
+  --fg: #141a33;
+  --muted: #4c5578;
+  --link: #0038ff;
+  --line: #d3dbf0;
+  --accent: #e6f7ff;
+  --heading: #0a00be;
+  --ring: #0038ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1024;
+    --fg: #e6e9f5;
+    --muted: #a3acc8;
+    --link: #00c7ff;
+    --line: #2c3458;
+    --accent: #182350;
+    --heading: #4ffaff;
+    --ring: #4ffaff;
+  }
+}
+
+/* A thin stripe in the mark's colours across the top of every page. */
+body {
+  background-image: var(--fn-stripe);
+  background-size: 100% 4px;
+  background-repeat: no-repeat;
+}
+
+/* The catalogue. */
+header.site {
+  border-bottom: 2px solid var(--link);
+  border-image: var(--fn-stripe) 1;
+}
+header.site a {
+  color: var(--heading);
+}
+main h1,
+main h2 {
+  color: var(--heading);
+}
+main h2 a {
+  color: inherit;
+}
+ul.types li:hover {
+  border-color: var(--link);
+}
+header.site :focus-visible,
+main :focus-visible,
+footer :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* jekyll-theme-primer pages: light only, so only the constant colours above. */
+.markdown-body a {
+  color: var(--fn-blue);
+}
+.markdown-body h1,
+.markdown-body h2 {
+  color: var(--fn-indigo);
+  border-bottom-color: var(--fn-line);
+}
+.markdown-body > h1:first-child {
+  border-bottom: 2px solid var(--fn-blue);
+  border-image: var(--fn-stripe) 1;
+}
+.markdown-body > h1:first-child a {
+  color: inherit;
+}
+.markdown-body h3,
+.markdown-body h4 {
+  color: var(--fn-ink);
+}
+.markdown-body table th {
+  background-color: var(--fn-tint);
+  color: var(--fn-indigo);
+  border-bottom: 2px solid var(--fn-blue);
+}
+.markdown-body :focus-visible {
+  outline: 2px solid var(--fn-blue);
+  outline-offset: 2px;
+}

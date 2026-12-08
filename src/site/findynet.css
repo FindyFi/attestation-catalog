@@ -18,7 +18,6 @@
   --fn-ink: #141a33;
   --fn-tint: #eef3ff;
   --fn-line: #c9d4f5;
-  --fn-band: #f5f7ff;
   --fn-stripe: linear-gradient(90deg, #0a00be, #0038ff 40%, #00c7ff 75%, #4ffaff);
 }
 
@@ -104,9 +103,6 @@ footer :focus-visible {
   background-color: var(--fn-tint);
   color: var(--fn-indigo);
   border-bottom: 2px solid var(--fn-blue);
-}
-.markdown-body table tr:nth-child(2n) {
-  background-color: var(--fn-band);
 }
 .markdown-body :focus-visible {
   outline: 2px solid var(--fn-blue);

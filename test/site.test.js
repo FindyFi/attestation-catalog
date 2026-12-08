@@ -313,7 +313,7 @@ describe('site', () => {
     const all = vars(theme, false);
     check(all, 'primer', [
       ...['var(--fn-blue)', 'var(--fn-indigo)', 'var(--fn-ink)'].flatMap((t) =>
-        ['#fff', 'var(--fn-band)', 'var(--fn-tint)'].map((b) => [t, b]),
+        ['#fff', '#f6f8fa', 'var(--fn-tint)'].map((b) => [t, b]),
       ),
     ]);
   });

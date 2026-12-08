@@ -1,0 +1,20 @@
+{
+  "id": "de8a05ef-a44a-493a-b8ea-db3d1f185e7b",
+  "version": "0.2.0",
+  "rulebookURI": "https://alennusperuste.todiste.fi/rulebooks/pension/0.2/rulebook-pension.html",
+  "trustedAuthorities": [
+    {
+      "frameworkType": "openid_federation",
+      "value": "https://findy.trustregistry.eu"
+    }
+  ],
+  "attestationLoS": "iso_18045_basic",
+  "bindingType": "none",
+  "supportedFormats": ["dc+sd-jwt"],
+  "schemaURIs": [
+    {
+      "formatIdentifier": "dc+sd-jwt",
+      "uri": "https://alennusperuste.todiste.fi/credentials/v3/PensionCredential"
+    }
+  ]
+}

@@ -18,6 +18,7 @@
   --fn-ink: #141a33;
   --fn-tint: #eef3ff;
   --fn-line: #c9d4f5;
+  --fn-band: #f5f7ff;
   --fn-stripe: linear-gradient(90deg, #0a00be, #0038ff 40%, #00c7ff 75%, #4ffaff);
 }
 
@@ -28,6 +29,9 @@
   --link: #0038ff;
   --line: #d3dbf0;
   --accent: #e6f7ff;
+  --band: #f3f6ff;
+  --warn-bg: #ffebd2;
+  --warn-line: #c7731a;
   --heading: #0a00be;
   --ring: #0038ff;
 }
@@ -39,6 +43,9 @@
     --link: #00c7ff;
     --line: #2c3458;
     --accent: #182350;
+    --band: #141a38;
+    --warn-bg: #3d2914;
+    --warn-line: #e8a35a;
     --heading: #4ffaff;
     --ring: #4ffaff;
   }
@@ -65,9 +72,6 @@ main h2 {
 }
 main h2 a {
   color: inherit;
-}
-ul.types li:hover {
-  border-color: var(--link);
 }
 header.site :focus-visible,
 main :focus-visible,
@@ -100,6 +104,9 @@ footer :focus-visible {
   background-color: var(--fn-tint);
   color: var(--fn-indigo);
   border-bottom: 2px solid var(--fn-blue);
+}
+.markdown-body table tr:nth-child(2n) {
+  background-color: var(--fn-band);
 }
 .markdown-body :focus-visible {
   outline: 2px solid var(--fn-blue);

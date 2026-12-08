@@ -7,6 +7,7 @@ import { before, describe, it } from 'node:test';
 
 import { anchorFor, loadCatalogue } from '../src/catalogue.js';
 import { buildSite } from '../src/site/build.js';
+import { renderType } from '../src/site/render.js';
 
 const fixture = fileURLPath('./fixtures/site/catalogue.json');
 function fileURLPath(p) {
@@ -126,6 +127,27 @@ describe('site', () => {
     assert.match(html, /SHA-256 pin <code>sha256-[^<]+<\/code>/);
     const id = catalogue.records.find((r) => r.slug === CUR).schemaMeta.id;
     assert.ok(hrefs(html).includes(`/v1/schemas/${id}`));
+  });
+
+  it('lists a field only when it has more than one item', () => {
+    const dd = (html, term) =>
+      html.match(new RegExp(`<dt>${term}</dt>\\s*<dd>([\\s\\S]*?)</dd>`))[1];
+    assert.match(dd(pages[CUR], 'Trust framework'), /^<code>openid_federation<\/code> <a /);
+    assert.ok(!dd(pages[CUR], 'VCT \\(schema\\)').includes('<ul>'));
+    const record = catalogue.records.find((r) => r.slug === CUR);
+    const two = {
+      ...record,
+      schemaMeta: {
+        ...record.schemaMeta,
+        trustedAuthorities: [
+          ...record.schemaMeta.trustedAuthorities,
+          { frameworkType: 'etsi_tl', value: 'https://tl.example.org/' },
+        ],
+      },
+    };
+    const list = dd(renderType(catalogue, two), 'Trust framework');
+    assert.equal([...list.matchAll(/<li>/g)].length, 2);
+    assert.match(list, /^<ul>/);
   });
 
   it('uses the first display entry if none is English, and calls version 0 a draft', () => {
@@ -278,7 +300,7 @@ describe('site', () => {
     };
     // The catalogue: its text colours on every background they appear on.
     const texts = ['var(--fg)', 'var(--muted)', 'var(--link)', 'var(--heading)'];
-    const backgrounds = ['var(--bg)', 'var(--accent)', 'var(--warn-bg)'];
+    const backgrounds = ['var(--bg)', 'var(--accent)', 'var(--band)', 'var(--warn-bg)'];
     for (const dark of [false, true]) {
       const all = { ...vars(neutral, dark), ...vars(theme, dark) };
       check(
@@ -291,7 +313,7 @@ describe('site', () => {
     const all = vars(theme, false);
     check(all, 'primer', [
       ...['var(--fn-blue)', 'var(--fn-indigo)', 'var(--fn-ink)'].flatMap((t) =>
-        ['#fff', '#f6f8fa', 'var(--fn-tint)'].map((b) => [t, b]),
+        ['#fff', 'var(--fn-band)', 'var(--fn-tint)'].map((b) => [t, b]),
       ),
     ]);
   });

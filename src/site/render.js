@@ -146,18 +146,19 @@ ${successor ? `Its successor is ${link(successor)}. ` : ''}${
         !successor || successor !== latest ? `The latest version is ${link(latest)}.` : ''
       }</aside>`
     : '';
-  const schemas = meta.schemaURIs
-    .map((s) => {
-      const pin = record.schemas?.find((x) => x.uri === s.uri)?.integrity;
-      return `<li><code>${esc(s.formatIdentifier)}</code> ${external(s.uri)}${
-        pin ? `<br><span class="meta">SHA-256 pin <code>${esc(pin)}</code></span>` : ''
-      }</li>`;
-    })
-    .join('\n');
-  const authorities = meta.trustedAuthorities
-    .map((a) => `<li><code>${esc(a.frameworkType)}</code> ${external(a.value)}</li>`)
-    .join('\n');
+  const schemas = meta.schemaURIs.map((s) => {
+    const pin = record.schemas?.find((x) => x.uri === s.uri)?.integrity;
+    return `<code>${esc(s.formatIdentifier)}</code> ${external(s.uri)}${
+      pin ? `<br><span class="meta">SHA-256 pin <code>${esc(pin)}</code></span>` : ''
+    }`;
+  });
+  const authorities = meta.trustedAuthorities.map(
+    (a) => `<code>${esc(a.frameworkType)}</code> ${external(a.value)}`,
+  );
   const row = (term, def) => `<dt>${term}</dt>\n<dd>${def}</dd>`;
+  // A list only when there is more than one item.
+  const items = (list) =>
+    list.length === 1 ? list[0] : `<ul>\n${list.map((i) => `<li>${i}</li>`).join('\n')}\n</ul>`;
   const entries = historyEntries(catalogue, record, latest);
   const body = `<p class="crumb"><a href="../index.html">All types</a></p>
 ${notice}
@@ -171,8 +172,8 @@ ${row('Rulebook', meta.rulebookURI ? external(meta.rulebookURI) : 'None')}
 ${row('Formats', meta.supportedFormats.map((f) => `<code>${esc(f)}</code>`).join(', '))}
 ${row('Level of security', `<code>${esc(meta.attestationLoS)}</code>`)}
 ${row('Binding type', `<code>${esc(meta.bindingType)}</code>`)}
-${row('Trust framework', `<ul>\n${authorities}\n</ul>`)}
-${row('VCT (schema)', `<ul>\n${schemas}\n</ul>`)}
+${row('Trust framework', items(authorities))}
+${row('VCT (schema)', items(schemas))}
 ${row('Signed record', `<a href="${recordHref(record)}">${esc(recordHref(record))}</a>`)}
 </dl>
 <section class="history">

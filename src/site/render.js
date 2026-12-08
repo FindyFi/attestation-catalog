@@ -39,9 +39,11 @@ const layout = ({ title, root, body }) => `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <link rel="stylesheet" href="${root}catalogue.css">
+<link rel="icon" href="${root}logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${root}logo.png">
 </head>
 <body>
-<header class="site"><a href="${root}index.html">Attestation catalogue</a></header>
+<header class="site"><a href="${root}index.html"><img src="${root}logo.svg" alt="" width="28" height="28">Attestation catalogue</a></header>
 <main>
 ${body}
 </main>

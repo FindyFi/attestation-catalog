@@ -43,8 +43,18 @@ const exists = (p) =>
   );
 
 describe('site', () => {
-  it('writes the index, a page per record and one stylesheet', async () => {
-    assert.deepEqual((await readdir(dir)).sort(), ['catalogue.css', 'index.html', 'types']);
+  it('writes the index, a page per record, one stylesheet and the logo', async () => {
+    assert.deepEqual((await readdir(dir)).sort(), [
+      'catalogue.css',
+      'index.html',
+      'logo.png',
+      'logo.svg',
+      'types',
+    ]);
+    const png = await readFile(join(dir, 'logo.png'));
+    assert.equal(png.subarray(1, 4).toString(), 'PNG');
+    assert.equal(png.readUInt32BE(16), 512); // width, from the IHDR chunk
+    assert.match(await readFile(join(dir, 'logo.svg'), 'utf8'), /^<svg [^>]*viewBox="0 0 64 64"/);
     assert.deepEqual(
       (await readdir(join(dir, 'types'))).sort(),
       catalogue.records.map((r) => `${r.slug}.html`).sort(),
@@ -62,8 +72,10 @@ describe('site', () => {
 
   it('has no scripts and no external resources', () => {
     for (const html of Object.values(pages)) {
-      assert.ok(!/<script|<img|<iframe|<link[^>]+https?:/i.test(html));
+      assert.ok(!/<script|<iframe|<(link|img)[^>]+(href|src)="https?:/i.test(html));
       assert.ok(/<link rel="stylesheet" href="(\.\.\/)?catalogue\.css">/.test(html));
+      assert.ok(/<link rel="icon" href="(\.\.\/)?logo\.svg" type="image\/svg\+xml">/.test(html));
+      assert.ok(/<img src="(\.\.\/)?logo\.svg" alt=""/.test(html));
     }
   });
 

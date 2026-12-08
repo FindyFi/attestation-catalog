@@ -1,6 +1,7 @@
 // Renders the catalogue's static pages: pure functions from a catalogue to HTML strings.
-// No JavaScript and no external resources in the output (one inline-free stylesheet,
-// catalogue.css, written next to the pages).
+// No JavaScript and no external resources in the output: two stylesheets written next to
+// the pages, the neutral catalogue.css and a theme over it (findynet.css). Deleting the
+// theme's file and its <link> gives the neutral look back.
 import { anchorFor, chainOf, latestOf } from '../catalogue.js';
 
 export const esc = (value) =>
@@ -39,6 +40,7 @@ const layout = ({ title, root, body }) => `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <link rel="stylesheet" href="${root}catalogue.css">
+<link rel="stylesheet" href="${root}findynet.css">
 <link rel="icon" href="${root}logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${root}logo.png">
 </head>
@@ -144,18 +146,19 @@ ${successor ? `Its successor is ${link(successor)}. ` : ''}${
         !successor || successor !== latest ? `The latest version is ${link(latest)}.` : ''
       }</aside>`
     : '';
-  const schemas = meta.schemaURIs
-    .map((s) => {
-      const pin = record.schemas?.find((x) => x.uri === s.uri)?.integrity;
-      return `<li><code>${esc(s.formatIdentifier)}</code> ${external(s.uri)}${
-        pin ? `<br><span class="meta">SHA-256 pin <code>${esc(pin)}</code></span>` : ''
-      }</li>`;
-    })
-    .join('\n');
-  const authorities = meta.trustedAuthorities
-    .map((a) => `<li><code>${esc(a.frameworkType)}</code> ${external(a.value)}</li>`)
-    .join('\n');
+  const schemas = meta.schemaURIs.map((s) => {
+    const pin = record.schemas?.find((x) => x.uri === s.uri)?.integrity;
+    return `<code>${esc(s.formatIdentifier)}</code> ${external(s.uri)}${
+      pin ? `<br><span class="meta">SHA-256 pin <code>${esc(pin)}</code></span>` : ''
+    }`;
+  });
+  const authorities = meta.trustedAuthorities.map(
+    (a) => `<code>${esc(a.frameworkType)}</code> ${external(a.value)}`,
+  );
   const row = (term, def) => `<dt>${term}</dt>\n<dd>${def}</dd>`;
+  // A list only when there is more than one item.
+  const items = (list) =>
+    list.length === 1 ? list[0] : `<ul>\n${list.map((i) => `<li>${i}</li>`).join('\n')}\n</ul>`;
   const entries = historyEntries(catalogue, record, latest);
   const body = `<p class="crumb"><a href="../index.html">All types</a></p>
 ${notice}
@@ -169,8 +172,8 @@ ${row('Rulebook', meta.rulebookURI ? external(meta.rulebookURI) : 'None')}
 ${row('Formats', meta.supportedFormats.map((f) => `<code>${esc(f)}</code>`).join(', '))}
 ${row('Level of security', `<code>${esc(meta.attestationLoS)}</code>`)}
 ${row('Binding type', `<code>${esc(meta.bindingType)}</code>`)}
-${row('Trust framework', `<ul>\n${authorities}\n</ul>`)}
-${row('VCT (schema)', `<ul>\n${schemas}\n</ul>`)}
+${row('Trust framework', items(authorities))}
+${row('VCT (schema)', items(schemas))}
 ${row('Signed record', `<a href="${recordHref(record)}">${esc(recordHref(record))}</a>`)}
 </dl>
 <section class="history">

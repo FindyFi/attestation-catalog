@@ -6,6 +6,7 @@
   --link: #0b5cad;
   --line: #d5dae3;
   --accent: #e8f0fb;
+  --band: #f4f6f9;
   --warn-bg: #fff4d6;
   --warn-line: #c58a00;
 }
@@ -17,6 +18,7 @@
     --link: #7db3f0;
     --line: #333b49;
     --accent: #1d2735;
+    --band: #1a1f28;
     --warn-bg: #3a2f10;
     --warn-line: #d9a520;
   }
@@ -85,18 +87,24 @@ ul.types li {
   background: var(--accent);
   color: var(--fg);
 }
+/* A record's fields: a two-column table with banded rows on wide screens, stacked
+   pairs on narrow ones. */
 dl {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0.125rem 1rem;
 }
 dt {
   font-weight: 600;
-  margin-top: 0.5rem;
+  padding: 0.375rem 0.5rem 0;
 }
 dd {
   margin: 0;
+  padding: 0 0.5rem 0.375rem;
   overflow-wrap: anywhere;
+}
+dt:nth-of-type(odd),
+dt:nth-of-type(odd) + dd {
+  background: var(--band);
 }
 dd ul {
   margin: 0;
@@ -106,8 +114,9 @@ dd ul {
   dl {
     grid-template-columns: 12rem 1fr;
   }
-  dt {
-    margin-top: 0;
+  dt,
+  dd {
+    padding: 0.375rem 0.5rem;
   }
 }
 aside.superseded {

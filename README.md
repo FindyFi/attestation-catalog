@@ -2,8 +2,8 @@
 
 The catalogue of attestations of Findynet Cooperative, following EC TS11 v1.0.1,
 _Specification of interfaces and formats for the catalogue of attributes and the
-catalogue of attestations_, sections 4 and 5. It will be served at
-`https://catalog.digicredential.eu`.
+catalogue of attestations_, sections 4 and 5. It is served at
+`https://test.catalog.findy.fi` during early development.
 
 It lists SD-JWT VC types. Each type has a human-readable Attestation Rulebook and a
 machine-readable `SchemaMeta` record, which the type's maintainer publishes at HTTPS
@@ -52,14 +52,14 @@ indented JSON (it does not verify anything). To verify a response:
 ### Getting the keys through OpenID Federation
 
 The catalogue is an OpenID Federation entity. Its Entity Identifier is its base URL, the
-`iss` of every response, and `https://catalog.digicredential.eu` is a subordinate of the
+`iss` of every response, and `https://test.catalog.findy.fi` is a subordinate of the
 trust anchor `https://findy.trustregistry.eu`. A verifier that trusts that anchor can get
 the keys through a trust chain instead of trusting `x-jku-url`:
 
 1. Ask the trust anchor's resolve endpoint for the catalogue:
 
    ```sh
-   curl -s 'https://findy.trustregistry.eu/resolve?sub=https%3A%2F%2Fcatalog.digicredential.eu&trust_anchor=https%3A%2F%2Ffindy.trustregistry.eu' \
+   curl -s 'https://findy.trustregistry.eu/resolve?sub=https%3A%2F%2Ftest.catalog.findy.fi&trust_anchor=https%3A%2F%2Ffindy.trustregistry.eu' \
      | npm run -s decode
    ```
 

@@ -1,6 +1,6 @@
 // Starts the catalogue's API. Environment:
 //   PORT                 port to listen on (default 2282)
-//   CATALOG_ISSUER       the catalogue's base URL (default https://catalog.digicredential.eu)
+//   CATALOG_ISSUER       the catalogue's base URL (default https://test.catalog.findy.fi)
 //   CATALOG_SIGNING_KEY  the private signing JWK: a file path or the JSON itself (required)
 //   CATALOG_NEXT_KEY     the next public JWK, published in the JWKS before a rotation
 //   CATALOG_FEDERATION   path to the OpenID Federation config (JSON: authority_hints,

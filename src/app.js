@@ -11,7 +11,7 @@ import { anchorFor, findBySchemaUri, historyOf, noticesFor } from './catalogue.j
 import { ENTITY_STATEMENT_TYPE, entityConfiguration } from './federation.js';
 import { isUuid, parseQuery, QueryError, select } from './query.js';
 
-export const DEFAULT_ISSUER = 'https://catalog.digicredential.eu';
+export const DEFAULT_ISSUER = 'https://test.catalog.findy.fi';
 export const DEFAULT_RATE_LIMIT = 60;
 const SIGNATURE_TTL_MS = 300_000;
 const CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600';

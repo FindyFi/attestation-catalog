@@ -1,7 +1,7 @@
 # attestation-catalog
 
 Findynet's catalogue of attestations, following EC TS11 v1.0.1 sections 4–5, served at
-`https://catalog.digicredential.eu` (not deployed yet): a JWS-signed read API and a
+`https://test.catalog.findy.fi` (early development): a JWS-signed read API and a
 human-readable view of the same records. Each type's maintainer publishes its SchemaMeta
 record, schema (VCT) and Attestation Rulebook at HTTPS URLs of their choosing; this
 repository registers those URLs and pins their content.

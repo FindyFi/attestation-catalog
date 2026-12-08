@@ -78,8 +78,8 @@ info:
     name: Findynet Cooperative
     url: https://github.com/FindyFi/attestation-catalog/issues
 servers:
-  - url: https://catalog.digicredential.eu/v1
-    description: Production (not deployed yet)
+  - url: https://test.catalog.findy.fi/v1
+    description: Early development deployment
 tags:
   - name: Schemas
     description: Machine-readable attestation schemas (SchemaMeta records)
@@ -253,7 +253,7 @@ paths:
 
   /.well-known/jwks.json:
     servers:
-      - url: https://catalog.digicredential.eu
+      - url: https://test.catalog.findy.fi
     get:
       tags: [Keys]
       summary: Signing keys
@@ -276,7 +276,7 @@ paths:
 
   /.well-known/openid-federation:
     servers:
-      - url: https://catalog.digicredential.eu
+      - url: https://test.catalog.findy.fi
     get:
       tags: [Federation]
       summary: Entity configuration
@@ -397,7 +397,7 @@ components:
       schema:
         type: string
         format: uri
-        const: https://catalog.digicredential.eu/.well-known/jwks.json
+        const: https://test.catalog.findy.fi/.well-known/jwks.json
     ETag:
       description: Computed over the unsigned data, so it stays the same across signatures.
       schema:
@@ -411,7 +411,7 @@ components:
         Present whenever the payload has `notices` (RFC 8288, relations from RFC 5829):
         `rel="latest-version"` to the latest record of the chain and, for a superseded
         record, `rel="successor-version"` to the record that superseded it. Example:
-        `<https://catalog.digicredential.eu/v1/schemas/{latest}>; rel="latest-version"`.
+        `<https://test.catalog.findy.fi/v1/schemas/{latest}>; rel="latest-version"`.
       schema:
         type: string
 
@@ -455,7 +455,7 @@ components:
         iss:
           type: string
           format: uri
-          description: The catalogue, `https://catalog.digicredential.eu`.
+          description: The catalogue, `https://test.catalog.findy.fi`.
         iat:
           type: integer
           description: When the response was signed, in seconds since the epoch.
@@ -476,7 +476,7 @@ components:
         iss:
           type: string
           format: uri
-          description: The catalogue, `https://catalog.digicredential.eu`.
+          description: The catalogue, `https://test.catalog.findy.fi`.
         iat:
           type: integer
           description: When the response was signed, in seconds since the epoch.
@@ -495,7 +495,7 @@ components:
         iss:
           type: string
           format: uri
-          description: The catalogue, `https://catalog.digicredential.eu`.
+          description: The catalogue, `https://test.catalog.findy.fi`.
         iat:
           type: integer
           description: When the response was signed, in seconds since the epoch.

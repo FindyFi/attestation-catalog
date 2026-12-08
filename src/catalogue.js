@@ -94,7 +94,7 @@ export const anchorFor = (uri) =>
 
 // The `notices` of a response about `record`, found by `uri` if given (spec/openapi.yml,
 // Notice). Empty for a current record found by one of its own URIs. `issuer` is the
-// catalogue's base URL, such as https://catalog.digicredential.eu.
+// catalogue's base URL, such as https://test.catalog.findy.fi.
 export function noticesFor(catalogue, { record, uri, issuer }) {
   const latest = idOf(latestOf(catalogue, idOf(record)) ?? record);
   const href = `${issuer.replace(/\/+$/, '')}/v1/schemas/${latest}`;

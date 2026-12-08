@@ -1,7 +1,7 @@
 # Hosting the catalogue
 
 This describes what a production deployment of the catalogue needs, whatever the host. It
-ends with one example: the early-development deployment of `catalog.digicredential.eu`.
+ends with one example: the early-development deployment of `test.catalog.findy.fi`.
 
 ## What the service needs
 
@@ -233,9 +233,9 @@ npm run -s decode`: `iss` and `sub` are `CATALOG_ISSUER`, `authority_hints` name
   resolve endpoint, asked for `CATALOG_ISSUER`, returns the same keys.
 - `https://catalog.example.org/`: the human-readable view.
 
-## Example: catalog.digicredential.eu during early development
+## Example: test.catalog.findy.fi during early development
 
-While the catalogue is a draft, `catalog.digicredential.eu` runs on a small Debian VM that
+While the catalogue is a draft, `test.catalog.findy.fi` runs on a small Debian VM that
 also hosts other Node.js services:
 
 - **Process:** the services run under one pm2, which systemd starts at boot. The catalogue
@@ -246,7 +246,8 @@ also hosts other Node.js services:
   `https://findy.trustregistry.eu`.
 - **Proxy:** nginx terminates TLS with a Let's Encrypt certificate (renewed by certbot's
   nginx plugin) and proxies the hostname to `127.0.0.1:2282`. The certificate also
-  covers four other names, which nginx redirects to `https://catalog.digicredential.eu`.
+  covers other names, `catalog.digicredential.eu` among them, which nginx redirects to
+  `https://test.catalog.findy.fi`, the catalogue's `CATALOG_ISSUER`.
 - **Firewall:** the cloud firewall blocks the services' ports, 2282 among them, from
   outside. Only nginx reaches them.
 - **Updates:** someone with SSH access runs the update commands above by hand.

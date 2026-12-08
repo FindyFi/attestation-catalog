@@ -812,9 +812,10 @@ describe('currentPins', () => {
       uri: URLS.meta,
       registry: s.registry,
       fetch: s.fetch,
+      now: () => new Date('2026-12-06T12:00:00Z'),
     });
     assert.deepEqual(pins, { ...registryRecord(FILES), superseded: {} });
-    assert.equal(pins.registered, new Date().toISOString().slice(0, 10));
+    assert.equal(pins.registered, '2026-12-06');
   });
 
   it('names the URL that cannot be fetched', async (t) => {

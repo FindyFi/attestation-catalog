@@ -74,17 +74,25 @@ node scripts/keygen.js /path/outside/the/checkout/federation-key.jwk
 
 Write the **config**, a JSON file next to it, naming the superiors and the organisation
 information to publish in `federation_entity` (any of OpenID Federation's members, such as
-`organization_name`, `contacts`, `organization_uri`, `policy_uri`, `logo_uri`):
+`organization_name`, `display_name`, `description`, `keywords`, `contacts`,
+`organization_uri`, `information_uri`, `policy_uri`, `logo_uri`):
 
 ```json
 {
   "authority_hints": ["https://ta.example.org"],
   "federation_entity": {
     "organization_name": "Example Cooperative",
-    "contacts": ["catalogue@example.org"]
+    "display_name": "Example catalogue of attestations",
+    "description": "Signed SchemaMeta records of the attestation types we catalogue.",
+    "keywords": ["attestation catalogue", "EC TS11", "SD-JWT VC"],
+    "contacts": ["catalogue@example.org"],
+    "logo_uri": "https://catalog.example.org/logo.png"
   }
 }
 ```
+
+The catalogue serves its logo at `/logo.png` (512 × 512) and `/logo.svg`; point `logo_uri`
+at the PNG, which clients without SVG support can show too, or at a logo of your own.
 
 Set `CATALOG_FEDERATION` to the config and `CATALOG_FEDERATION_KEY` to the key, and
 restart. Then ask each superior's operator to register the catalogue as a subordinate:

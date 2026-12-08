@@ -698,8 +698,9 @@ components:
           properties:
             federation_entity:
               type: object
-              description: Organisation information, such as `organization_name` and
-                `contacts`.
+              description: Organisation information from the deployment's configuration,
+                such as `organization_name`, `description`, `keywords`, `contacts` and
+                `logo_uri`.
             attestation_catalog:
               type: object
               properties:

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Findynet catalogue of attestations
-  version: 1.1.0
+  version: 1.2.0
   summary: Read API of the catalogue of attestations, following EC TS11 v1.0.1.
   description: |
     The public read API of Findynet's catalogue of attestations. It follows EC TS11 v1.0.1,
@@ -20,6 +20,15 @@ info:
       by `id` and `schemaUri`, a `Link` header points to newer versions, and
       `GET /schemas/{schemaId}/history` returns a record's chain. A.3 leaves the payload
       envelope open; SchemaMeta itself is exactly as TS11 defines it.
+
+    **CORS.** Every GET and HEAD of the read API, the keys, the entity configuration and
+    the two specification files carries `Access-Control-Allow-Origin: *` and
+    `Access-Control-Expose-Headers: x-jku-url, ETag, Link, Retry-After`, 304 and 429
+    included, so that browser clients can read the catalogue. `OPTIONS` on those paths
+    answers a preflight with 204, `Access-Control-Allow-Methods: GET, HEAD`,
+    `Access-Control-Allow-Headers: If-None-Match` and `Access-Control-Max-Age: 86400`; it is
+    the one exception to the 405 for other methods, and is not counted by the rate limit.
+    The data is public and no credentials are accepted.
 
     **Signatures.** Successful responses are compact JWS (`application/jwt`) signed with
     ES256. The JOSE header is `{alg, typ: "JWT", kid}`. The public keys are at
@@ -116,6 +125,10 @@ paths:
           description: |
             A JWS in compact serialisation. Its payload is a `SignedSchemaListPayload`.
           headers:
+            Access-Control-Allow-Origin:
+              $ref: '#/components/headers/Access-Control-Allow-Origin'
+            Access-Control-Expose-Headers:
+              $ref: '#/components/headers/Access-Control-Expose-Headers'
             x-jku-url:
               $ref: '#/components/headers/x-jku-url'
             ETag:
@@ -159,6 +172,10 @@ paths:
           description: |
             A JWS in compact serialisation. Its payload is a `SignedSchemaPayload`.
           headers:
+            Access-Control-Allow-Origin:
+              $ref: '#/components/headers/Access-Control-Allow-Origin'
+            Access-Control-Expose-Headers:
+              $ref: '#/components/headers/Access-Control-Expose-Headers'
             x-jku-url:
               $ref: '#/components/headers/x-jku-url'
             ETag:
@@ -227,6 +244,10 @@ paths:
           description: |
             A JWS in compact serialisation. Its payload is a `SignedSchemaHistoryPayload`.
           headers:
+            Access-Control-Allow-Origin:
+              $ref: '#/components/headers/Access-Control-Allow-Origin'
+            Access-Control-Expose-Headers:
+              $ref: '#/components/headers/Access-Control-Expose-Headers'
             x-jku-url:
               $ref: '#/components/headers/x-jku-url'
             ETag:
@@ -265,6 +286,10 @@ paths:
         '200':
           description: A JSON Web Key Set (RFC 7517) of EC P-256 public keys.
           headers:
+            Access-Control-Allow-Origin:
+              $ref: '#/components/headers/Access-Control-Allow-Origin'
+            Access-Control-Expose-Headers:
+              $ref: '#/components/headers/Access-Control-Expose-Headers'
             Cache-Control:
               description: '`public, max-age=3600`'
               schema:
@@ -293,6 +318,10 @@ paths:
           description: |
             A JWS in compact serialisation. Its payload is an `EntityConfigurationPayload`.
           headers:
+            Access-Control-Allow-Origin:
+              $ref: '#/components/headers/Access-Control-Allow-Origin'
+            Access-Control-Expose-Headers:
+              $ref: '#/components/headers/Access-Control-Expose-Headers'
             Cache-Control:
               description: '`public, max-age=3600`'
               schema:
@@ -392,6 +421,15 @@ components:
         default: 0
 
   headers:
+    Access-Control-Allow-Origin:
+      description: Always `*`; also on 304, 404 and 429.
+      schema:
+        type: string
+        const: '*'
+    Access-Control-Expose-Headers:
+      description: Always `x-jku-url, ETag, Link, Retry-After`.
+      schema:
+        type: string
     x-jku-url:
       description: URL of the JSON Web Key Set that verifies the signature (Annex A.3).
       schema:

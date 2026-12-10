@@ -440,3 +440,81 @@ describe('rate limit', () => {
     assert.equal((await get(base, '/.well-known/jwks.json')).res.status, 200);
   });
 });
+
+describe('CORS', () => {
+  const EXPOSE = 'x-jku-url, ETag, Link, Retry-After';
+  const PATHS = [
+    '/v1/schemas',
+    `/v1/schemas/${DIPLOMA}`,
+    `/v1/schemas/${DIPLOMA}/history`,
+    '/v1/nothing',
+    '/.well-known/jwks.json',
+    '/openapi.yml',
+    '/schema-meta.schema.json',
+  ];
+  const exposes = (res) => {
+    assert.equal(res.headers.get('access-control-allow-origin'), '*');
+    assert.equal(res.headers.get('access-control-expose-headers'), EXPOSE);
+  };
+  let base;
+  before(async () => {
+    base = await start({ rateLimit: 0 });
+  });
+
+  for (const path of PATHS) {
+    it(`allows any origin to read GET and HEAD ${path}`, async () => {
+      for (const method of ['GET', 'HEAD']) {
+        exposes(
+          (await get(base, path, { method, headers: { Origin: 'https://example.org' } })).res,
+        );
+      }
+    });
+  }
+
+  it('also on 304 and on 405', async () => {
+    const path = `/v1/schemas/${DIPLOMA}`;
+    const etag = (await get(base, path)).res.headers.get('etag');
+    const { res } = await get(base, path, { headers: { 'If-None-Match': etag } });
+    assert.equal(res.status, 304);
+    exposes(res);
+    const put = (await get(base, path, { method: 'PUT' })).res;
+    assert.equal(put.status, 405);
+    assert.equal(put.headers.get('allow'), 'GET, HEAD');
+  });
+
+  it('also on 429, which is not a preflight', async () => {
+    const limited = await start({ rateLimit: 1 });
+    await get(limited, '/v1/schemas');
+    const { res } = await get(limited, '/v1/schemas');
+    assert.equal(res.status, 429);
+    exposes(res);
+    assert.match(res.headers.get('retry-after'), /^\d+$/);
+  });
+
+  for (const path of PATHS) {
+    it(`answers a preflight for ${path} with 204`, async () => {
+      const { res, body } = await get(base, path, {
+        method: 'OPTIONS',
+        headers: {
+          Origin: 'https://example.org',
+          'Access-Control-Request-Method': 'GET',
+          'Access-Control-Request-Headers': 'if-none-match',
+        },
+      });
+      assert.equal(res.status, 204);
+      assert.equal(body, '');
+      exposes(res);
+      assert.equal(res.headers.get('access-control-allow-methods'), 'GET, HEAD');
+      assert.equal(res.headers.get('access-control-allow-headers'), 'If-None-Match');
+      assert.match(res.headers.get('access-control-max-age'), /^\d+$/);
+    });
+  }
+
+  it('does not count preflights against the rate limit', async () => {
+    const limited = await start({ rateLimit: 1 });
+    for (let i = 0; i < 3; i++) {
+      assert.equal((await get(limited, '/v1/schemas', { method: 'OPTIONS' })).res.status, 204);
+    }
+    assert.equal((await get(limited, '/v1/schemas')).res.status, 200);
+  });
+});

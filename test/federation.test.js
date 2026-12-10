@@ -223,6 +223,25 @@ describe('GET /.well-known/openid-federation', () => {
     assert.match(res.headers.get('content-type'), /^application\/entity-statement\+jwt/);
   });
 
+  it('allows any origin to read it, and answers a preflight', async () => {
+    const url = `${base}/.well-known/openid-federation`;
+    for (const method of ['GET', 'HEAD']) {
+      const res = await fetch(url, { method });
+      assert.equal(res.headers.get('access-control-allow-origin'), '*');
+      assert.equal(
+        res.headers.get('access-control-expose-headers'),
+        'x-jku-url, ETag, Link, Retry-After',
+      );
+    }
+    const res = await fetch(url, {
+      method: 'OPTIONS',
+      headers: { Origin: 'https://example.org', 'Access-Control-Request-Method': 'GET' },
+    });
+    assert.equal(res.status, 204);
+    assert.equal(res.headers.get('access-control-allow-origin'), '*');
+    assert.equal(res.headers.get('access-control-allow-methods'), 'GET, HEAD');
+  });
+
   it('serves the cached signature, and signs again after an hour', async (t) => {
     t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 10 * 60_000 });
     const fresh = await start({ rateLimit: 0 });

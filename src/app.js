@@ -19,6 +19,14 @@ const MAX_CACHED = 1000;
 // The entity configuration is valid for a day; it is signed again every hour, so a copy
 // cached for its max-age still has most of its day left.
 const ENTITY_RESIGN_MS = 3_600_000;
+const CORS_EXPOSE = 'x-jku-url, ETag, Link, Retry-After';
+const CORS_PATHS = [
+  '/v1',
+  '/.well-known/jwks.json',
+  '/.well-known/openid-federation',
+  '/openapi.yml',
+  '/schema-meta.schema.json',
+];
 const SPEC = fileURLToPath(new URL('../spec/', import.meta.url));
 
 function problem(res, status, title, detail) {
@@ -126,6 +134,25 @@ export function createApp({
   const app = express();
   app.disable('x-powered-by');
   app.set('etag', false);
+
+  // D35: the data is public and takes no credentials, so any origin may read it. This runs
+  // before the rate limiter: every answer there, 429 included, carries the headers, and a
+  // preflight (OPTIONS, the one exception to D6's 405) is answered without being counted.
+  app.use(CORS_PATHS, (req, res, next) => {
+    res.set({
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Expose-Headers': CORS_EXPOSE,
+    });
+    if (req.method !== 'OPTIONS') return next();
+    res
+      .set({
+        'Access-Control-Allow-Methods': 'GET, HEAD',
+        'Access-Control-Allow-Headers': 'If-None-Match',
+        'Access-Control-Max-Age': '86400',
+      })
+      .status(204)
+      .end();
+  });
 
   const v1 = express.Router();
   if (rateLimit) {

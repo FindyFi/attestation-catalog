@@ -8,7 +8,7 @@ import { before, describe, it } from 'node:test';
 import { anchorFor, loadCatalogue } from '../src/catalogue.js';
 import { buildSite } from '../src/site/build.js';
 import { renderType } from '../src/site/render.js';
-import { decodeAndVerify, describeResult, localSpec } from '../src/site/api.js';
+import { collapsedInfo, decodeAndVerify, describeResult, localSpec } from '../src/site/api.js';
 import { loadSigner } from '../src/signing.js';
 import { exportJWK, generateKeyPair } from 'jose';
 
@@ -460,5 +460,33 @@ describe('localSpec', () => {
     assert.equal(local.paths['/jwks'].servers[0].url, 'http://localhost:2291');
     assert.equal(local.paths['/jwks'].get.servers[0].url, 'http://localhost:2291/x');
     assert.equal(spec.servers[0].url, 'https://test.catalog.findy.fi/v1', 'input unchanged');
+  });
+});
+
+describe('the API page, folded', () => {
+  it('wraps the info section in a details with the title and version in its summary', () => {
+    const calls = [];
+    const system = { React: { createElement: (...args) => (calls.push(args), args) } };
+    const { wrapComponents } = collapsedInfo();
+    const Original = () => null;
+    const Wrapped = wrapComponents.InfoContainer(Original, system);
+    const info = new Map([
+      ['title', 'Catalogue API'],
+      ['version', '1.0.0'],
+    ]);
+    const props = { specSelectors: { info: () => info } };
+    const [tag, attrs, summary, original] = Wrapped(props);
+    assert.equal(tag, 'details');
+    assert.equal(attrs.open, undefined, 'closed by default');
+    assert.equal(summary[0], 'summary');
+    assert.deepEqual(summary.slice(2, 4)[0], ['strong', null, 'Catalogue API']);
+    assert.equal(summary[3], ' 1.0.0');
+    assert.deepEqual(summary[4].slice(2), ['About this API']);
+    assert.deepEqual(original, [Original, props]);
+  });
+
+  it('is installed in the page script', async () => {
+    const script = await readFile(new URL('../src/site/api.js', import.meta.url), 'utf8');
+    assert.match(script, /plugins: \[collapsedInfo\]/);
   });
 });

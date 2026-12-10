@@ -158,6 +158,34 @@ async function fetchJwks() {
   return res.json();
 }
 
+/**
+ * A Swagger UI plugin that folds the info section (the description, links and license, a
+ * screenful for this API) behind a <details>. Closed, it shows the title and version on
+ * one line and a "About this API" toggle; the section opens in place, by mouse or keyboard.
+ */
+export function collapsedInfo() {
+  const wrap = (Original, system) => {
+    const h = system.React.createElement;
+    return function CollapsedInfo(props) {
+      const info = props.specSelectors.info();
+      const version = info.get('version');
+      return h(
+        'details',
+        { className: 'api-about' },
+        h(
+          'summary',
+          null,
+          h('strong', null, info.get('title') ?? 'API'),
+          version ? ` ${version}` : null,
+          h('span', { className: 'api-about-toggle' }, 'About this API'),
+        ),
+        h(Original, props),
+      );
+    };
+  };
+  return { wrapComponents: { InfoContainer: wrap } };
+}
+
 /** Starts Swagger UI in #swagger-ui. Needs the browser and swagger-ui-bundle.js. */
 export function start() {
   const origin = globalThis.location.origin;
@@ -166,6 +194,7 @@ export function start() {
     url: `${origin}/openapi.yml`,
     dom_id: '#swagger-ui',
     presets: [globalThis.SwaggerUIBundle.presets.apis],
+    plugins: [collapsedInfo],
     layout: 'BaseLayout',
     deepLinking: false,
     validatorUrl: null, // the default would send the spec's address to another site

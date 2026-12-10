@@ -88,13 +88,23 @@ export function renderApi() {
 <link rel="stylesheet" href="vendor/swagger-ui/swagger-ui.css">
 <style>
 main.api { max-width: 72rem; }
+main.api h1 { font-size: 1.25rem; margin: 0; }
+main.api p { margin: 0.25rem 0 0.5rem; }
 /* Swagger UI draws its own colours: keep it light, also when the site is dark. */
-#swagger-ui { background: #fff; color-scheme: light; border-radius: 0.5rem; }
+#swagger-ui { background: #fff; color: #3b4151; color-scheme: light; border-radius: 0.5rem; }
+/* Title and version on one line; the description opens in place (see api.js). */
+#swagger-ui details.api-about { padding: 0.5rem 1rem 0; }
+#swagger-ui details.api-about > summary { cursor: pointer; }
+#swagger-ui details.api-about .api-about-toggle { margin-left: 0.75rem; text-decoration: underline; }
+#swagger-ui details.api-about[open] > summary { margin-bottom: 0.5rem; }
+/* The servers block, without the band around it. */
+#swagger-ui .scheme-container { margin: 0; padding: 0.5rem 1rem; box-shadow: none; }
+#swagger-ui .swagger-ui .wrapper { padding: 0 1rem; }
 </style>`;
   const body = `<h1>API</h1>
-<p>The catalogue's API, described by <a href="/openapi.yml">its OpenAPI document</a>.
-"Try it out" sends requests to this site. A signed response is shown decoded, with a
-check of its signature against <a href="/.well-known/jwks.json">the signing keys</a>.</p>
+<p class="meta">Try it out sends requests to this site and shows each signed response decoded,
+checked against <a href="/.well-known/jwks.json">the signing keys</a>. Description:
+<a href="/openapi.yml">OpenAPI document</a>.</p>
 <noscript><p>This page needs JavaScript. Without it, see
 <a href="/openapi.yml">the OpenAPI document</a>.</p></noscript>
 <div id="swagger-ui"></div>`;

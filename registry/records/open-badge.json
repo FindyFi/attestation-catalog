@@ -2,8 +2,8 @@
   "id": "9477d9ac-06ae-43a7-a192-87306b0ebd11",
   "registered": "2026-12-06",
   "schemaMeta": {
-    "uri": "https://openbadge.digicredential.eu/rulebooks/open-badge/0.1/schema-meta.json",
-    "integrity": "sha256-0JB9GGoooMK3n/4VBCNCt8dT0wqCT8cAZiMomYWYSzE="
+    "uri": "https://openbadge.digicredential.eu/rulebooks/open-badge/0.3/schema-meta.json",
+    "integrity": "sha256-7BMI09YrJdEmc3PYz1bP0db+skz09fKl3CaOQgPy0Qc="
   },
   "schemas": {
     "https://openbadge.digicredential.eu/credentials/4.0.0/OpenBadgeVCT.json": "sha256-5ly55E6vp4/w/5vp6LGye7SsRKqa28lMllwKGNQxMdM="

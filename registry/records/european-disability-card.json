@@ -1,12 +1,12 @@
 {
-  "id": "12d25c54-f42d-40e4-8130-eb491ca3645b",
-  "registered": "2026-12-06",
+  "id": "48ce3ff7-be0a-4b2e-a834-e67c8fada39b",
+  "registered": "2026-12-10",
   "schemaMeta": {
-    "uri": "https://disability.digicredential.eu/rulebooks/european-disability-card/0.2/schema-meta.json",
-    "integrity": "sha256-tEEoMQkmuB1Z0S85cNGkB9VS/UkoH6ZmMWwLAlORzlc="
+    "uri": "https://disability.digicredential.eu/rulebooks/european-disability-card/0.3/schema-meta.json",
+    "integrity": "sha256-s62HrxafFmMMtV2g5wjR2Psxdr0v5EAvis9HPX5EWKM="
   },
   "schemas": {
-    "https://disability.digicredential.eu/credentials/0.1.0/EuropeanDisabilityCardVCT.json": "sha256-I2guXCBVaswjbkiBPU+BpFvAfFIbuVEkD/nton6OaTY="
+    "https://disability.digicredential.eu/credentials/0.2.0/EuropeanDisabilityCardVCT.json": "sha256-3Yn+naH5UnpOAYrEeVCgxF85dskq//H7CwwHmH+7UuI="
   },
   "superseded": {}
 }

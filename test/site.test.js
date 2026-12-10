@@ -8,6 +8,9 @@ import { before, describe, it } from 'node:test';
 import { anchorFor, loadCatalogue } from '../src/catalogue.js';
 import { buildSite } from '../src/site/build.js';
 import { renderType } from '../src/site/render.js';
+import { collapsedInfo, decodeAndVerify, describeResult, localSpec } from '../src/site/api.js';
+import { loadSigner } from '../src/signing.js';
+import { exportJWK, generateKeyPair } from 'jose';
 
 const fixture = fileURLPath('./fixtures/site/catalogue.json');
 function fileURLPath(p) {
@@ -30,6 +33,7 @@ before(async (t) => {
   catalogue = await loadCatalogue(fixture);
   await buildSite(catalogue, dir);
   pages.index = await readFile(join(dir, 'index.html'), 'utf8');
+  pages.api = await readFile(join(dir, 'api.html'), 'utf8');
   for (const r of catalogue.records) {
     pages[r.slug] = await readFile(join(dir, 'types', `${r.slug}.html`), 'utf8');
   }
@@ -46,12 +50,15 @@ const exists = (p) =>
 describe('site', () => {
   it('writes the index, a page per record, the stylesheets and the logo', async () => {
     assert.deepEqual((await readdir(dir)).sort(), [
+      'api.html',
+      'api.js',
       'catalogue.css',
       'findynet.css',
       'index.html',
       'logo.png',
       'logo.svg',
       'types',
+      'vendor',
     ]);
     const png = await readFile(join(dir, 'logo.png'));
     assert.equal(png.subarray(1, 4).toString(), 'PNG');
@@ -70,10 +77,12 @@ describe('site', () => {
     assert.ok(!links.some((l) => l.includes(V1) || l.includes(V2)));
     assert.ok(links.includes('/.well-known/jwks.json'));
     assert.ok(links.includes('/openapi.yml'));
+    assert.ok(links.includes('api.html'));
   });
 
   it('has no scripts and no external resources', () => {
-    for (const html of Object.values(pages)) {
+    for (const [name, html] of Object.entries(pages)) {
+      if (name === 'api') continue; // see 'the API page'
       assert.ok(!/<script|<iframe|<(link|img)[^>]+(href|src)="https?:/i.test(html));
       assert.deepEqual(
         [...html.matchAll(/<link rel="stylesheet" href="([^"]*)">/g)].map((m) => m[1]),
@@ -91,7 +100,7 @@ describe('site', () => {
     const recordIds = new Set(catalogue.records.map((r) => r.schemaMeta.id));
     const rootPaths = new Set(['/.well-known/jwks.json', '/openapi.yml', '/v1/schemas']);
     for (const [name, html] of Object.entries(pages)) {
-      const base = name === 'index' ? dir : join(dir, 'types');
+      const base = name === 'index' || name === 'api' ? dir : join(dir, 'types');
       const all = ids(html);
       assert.equal(new Set(all).size, all.length, `${name}: duplicate ids`);
       for (const href of hrefs(html)) {
@@ -315,5 +324,169 @@ describe('site', () => {
         ['#fff', '#f6f8fa', 'var(--fn-tint)'].map((b) => [t, b]),
       ),
     ]);
+  });
+});
+
+describe('the API page', () => {
+  it('loads scripts and styles only from its own site', async () => {
+    const html = pages.api;
+    const refs = [
+      ...html.matchAll(/<(?:script|link|img|iframe)\b[^>]*?(?:src|href)="([^"]*)"/g),
+    ].map((m) => m[1]);
+    assert.ok(refs.length >= 6, refs.join(' '));
+    for (const ref of refs) {
+      assert.ok(!/^([a-z][a-z0-9+.-]*:)?\/\//i.test(ref), `${ref} is not on this site`);
+      assert.ok(!ref.startsWith('/'), `${ref} should be relative to the page`);
+      assert.ok(await exists(join(dir, ref)), `${ref} was not written`);
+    }
+    assert.ok(refs.includes('vendor/swagger-ui/swagger-ui-bundle.js'));
+    assert.ok(refs.includes('vendor/swagger-ui/swagger-ui.css'));
+    assert.ok(refs.includes('api.js'));
+    assert.ok(!/<script(?![^>]*\bsrc=)/i.test(html), 'no inline script');
+    assert.ok(!/@import|url\(\s*["']?(https?:)?\/\//i.test(html), 'no external CSS');
+  });
+
+  it('ships Swagger UI with its licence and notice, and nothing it does not need', async () => {
+    const vendor = join(dir, 'vendor', 'swagger-ui');
+    assert.deepEqual((await readdir(vendor)).sort(), [
+      'LICENSE',
+      'NOTICE',
+      'swagger-ui-bundle.js',
+      'swagger-ui.css',
+    ]);
+    assert.match(await readFile(join(vendor, 'LICENSE'), 'utf8'), /Apache License/);
+  });
+
+  it('never lets Swagger UI call another site', async () => {
+    const script = await readFile(new URL('../src/site/api.js', import.meta.url), 'utf8');
+    assert.match(script, /validatorUrl: null/);
+    assert.ok(!/https?:\/\//.test(script.replace(/\/\/.*$/gm, '')), 'no absolute URL in api.js');
+    const css = await readFile(join(dir, 'vendor', 'swagger-ui', 'swagger-ui.css'), 'utf8');
+    assert.ok(!/url\(\s*["']?(https?:)?\/\//i.test(css));
+  });
+});
+
+describe('decodeAndVerify', () => {
+  let signer;
+  let jws;
+  const payload = { iss: 'https://catalog.example', iat: 1765000000, data: [{ id: 'é' }] };
+  const swap = (token, index, value) => {
+    const parts = token.split('.');
+    parts[index] = Buffer.from(JSON.stringify(value)).toString('base64url');
+    return parts.join('.');
+  };
+  before(async () => {
+    const { privateKey } = await generateKeyPair('ES256', { extractable: true });
+    signer = await loadSigner({ key: await exportJWK(privateKey) });
+    jws = await signer.sign(payload);
+  });
+
+  it('accepts a JWS signed with the key, from a JWKS or a function returning one', async () => {
+    const result = await decodeAndVerify(jws, signer.jwks);
+    assert.equal(result.verified, true, result.reason);
+    assert.deepEqual(result.payload, payload);
+    assert.deepEqual(result.header, { alg: 'ES256', typ: 'JWT', kid: signer.kid });
+    assert.equal(result.jws, jws);
+    assert.equal((await decodeAndVerify(` ${jws}\n`, async () => signer.jwks)).verified, true);
+  });
+
+  it('rejects a tampered payload but still shows it', async () => {
+    const forged = swap(jws, 1, { ...payload, data: [] });
+    const result = await decodeAndVerify(forged, signer.jwks);
+    assert.equal(result.verified, false);
+    assert.match(result.reason, /signature does not match/);
+    assert.deepEqual(result.payload.data, []);
+  });
+
+  it('rejects an unknown kid', async () => {
+    const { privateKey } = await generateKeyPair('ES256', { extractable: true });
+    const other = await loadSigner({ key: await exportJWK(privateKey) });
+    const result = await decodeAndVerify(await other.sign(payload), signer.jwks);
+    assert.equal(result.verified, false);
+    assert.match(result.reason, /no key with kid/);
+    // The same kid but another key: the signature is what fails.
+    const spoofed = swap(await other.sign(payload), 0, { alg: 'ES256', kid: signer.kid });
+    assert.match((await decodeAndVerify(spoofed, signer.jwks)).reason, /does not match/);
+  });
+
+  it('rejects other algorithms, a missing kid, a bad JWS and an unreachable JWKS', async () => {
+    const header = (h) => swap(jws, 0, h);
+    assert.match(
+      (await decodeAndVerify(header({ alg: 'none', kid: signer.kid }), signer.jwks)).reason,
+      /alg/,
+    );
+    assert.match((await decodeAndVerify(header({ alg: 'ES256' }), signer.jwks)).reason, /no kid/);
+    for (const bad of ['', 'a.b', 'a.b.c.d', 'a!.b.c', 'e30.e30', 'bm90IGpzb24.e30.c2ln']) {
+      const result = await decodeAndVerify(bad, signer.jwks);
+      assert.equal(result.verified, false, bad);
+      assert.ok(result.reason, bad);
+    }
+    const down = await decodeAndVerify(jws, async () => {
+      throw new Error('HTTP 503');
+    });
+    assert.match(down.reason, /could not get the signing keys \(HTTP 503\)/);
+    assert.equal((await decodeAndVerify(jws, {})).verified, false);
+  });
+
+  it('describes the outcome for the response body', async () => {
+    const ok = describeResult(await decodeAndVerify(jws, signer.jwks));
+    assert.match(ok, /Signature verified \(ES256, kid /);
+    assert.ok(ok.includes(jws) && ok.includes('"iss": "https://catalog.example"'));
+    const bad = describeResult(await decodeAndVerify(swap(jws, 1, {}), signer.jwks));
+    assert.match(bad, /Not verified \(the signature does not match the content\)/);
+    assert.match(
+      describeResult(await decodeAndVerify('x', signer.jwks)),
+      /Not verified \(not a compact JWS/,
+    );
+  });
+});
+
+describe('localSpec', () => {
+  it('points the servers at the page origin, keeping the path of path-level servers', () => {
+    const spec = {
+      openapi: '3.1.0',
+      servers: [{ url: 'https://test.catalog.findy.fi/v1' }],
+      paths: {
+        '/schemas': { get: {} },
+        '/jwks': {
+          servers: [{ url: 'https://test.catalog.findy.fi' }],
+          get: { servers: [{ url: 'https://test.catalog.findy.fi/x/' }] },
+        },
+      },
+    };
+    const local = localSpec(spec, 'http://localhost:2291');
+    assert.equal(local.servers.length, 1);
+    assert.equal(local.servers[0].url, 'http://localhost:2291/v1');
+    assert.equal(local.paths['/jwks'].servers[0].url, 'http://localhost:2291');
+    assert.equal(local.paths['/jwks'].get.servers[0].url, 'http://localhost:2291/x');
+    assert.equal(spec.servers[0].url, 'https://test.catalog.findy.fi/v1', 'input unchanged');
+  });
+});
+
+describe('the API page, folded', () => {
+  it('wraps the info section in a details with the title and version in its summary', () => {
+    const calls = [];
+    const system = { React: { createElement: (...args) => (calls.push(args), args) } };
+    const { wrapComponents } = collapsedInfo();
+    const Original = () => null;
+    const Wrapped = wrapComponents.InfoContainer(Original, system);
+    const info = new Map([
+      ['title', 'Catalogue API'],
+      ['version', '1.0.0'],
+    ]);
+    const props = { specSelectors: { info: () => info } };
+    const [tag, attrs, summary, original] = Wrapped(props);
+    assert.equal(tag, 'details');
+    assert.equal(attrs.open, undefined, 'closed by default');
+    assert.equal(summary[0], 'summary');
+    assert.deepEqual(summary.slice(2, 4)[0], ['strong', null, 'Catalogue API']);
+    assert.equal(summary[3], ' 1.0.0');
+    assert.deepEqual(summary[4].slice(2), ['About this API']);
+    assert.deepEqual(original, [Original, props]);
+  });
+
+  it('is installed in the page script', async () => {
+    const script = await readFile(new URL('../src/site/api.js', import.meta.url), 'utf8');
+    assert.match(script, /plugins: \[collapsedInfo\]/);
   });
 });

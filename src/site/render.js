@@ -1,7 +1,8 @@
 // Renders the catalogue's static pages: pure functions from a catalogue to HTML strings.
-// No JavaScript and no external resources in the output: two stylesheets written next to
-// the pages, the neutral catalogue.css and a theme over it (findynet.css). Deleting the
-// theme's file and its <link> gives the neutral look back.
+// No external resources in the output: two stylesheets written next to the pages, the
+// neutral catalogue.css and a theme over it (findynet.css). Deleting the theme's file and
+// its <link> gives the neutral look back. The type pages and the index have no JavaScript;
+// only api.html has, and it loads it from this site (see renderApi).
 import { anchorFor, chainOf, latestOf } from '../catalogue.js';
 
 export const esc = (value) =>
@@ -33,7 +34,7 @@ function display(record) {
 export const nameOf = (record) => display(record).name ?? record.slug;
 export const statusOf = (record) => (/^0\./.test(record.schemaMeta.version) ? 'Draft' : 'Accepted');
 
-const layout = ({ title, root, body }) => `<!DOCTYPE html>
+const layout = ({ title, root, body, head = '', scripts = '' }) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -42,7 +43,7 @@ const layout = ({ title, root, body }) => `<!DOCTYPE html>
 <link rel="stylesheet" href="${root}catalogue.css">
 <link rel="stylesheet" href="${root}findynet.css">
 <link rel="icon" href="${root}logo.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="${root}logo.png">
+<link rel="apple-touch-icon" href="${root}logo.png">${head}
 </head>
 <body>
 <header class="site"><a href="${root}index.html"><img src="${root}logo.svg" alt="" width="28" height="28">Attestation catalogue</a></header>
@@ -50,7 +51,7 @@ const layout = ({ title, root, body }) => `<!DOCTYPE html>
 ${body}
 </main>
 <footer>Records follow EC TS11 v1.0.1. Each record is also available as a signed
-JSON response; see the links on this page.</footer>
+JSON response; see the links on this page.</footer>${scripts}
 </body>
 </html>
 `;
@@ -72,10 +73,38 @@ ${description ? `<p>${esc(description)}</p>` : ''}
 type's maintainer publishes. Superseded versions are listed on the page of their type.</p>
 <p>For software: <a href="/v1/schemas">the signed API</a>,
 <a href="/.well-known/jwks.json">the signing keys (JWKS)</a> and
-<a href="/openapi.yml">the API description (OpenAPI)</a>.</p>
+<a href="/openapi.yml">the API description (OpenAPI)</a>;
+<a href="api.html">try the API in your browser</a>.</p>
 ${current.length ? `<ul class="types">\n${items}\n</ul>` : '<p>No attestation types are registered yet.</p>'}
 <p class="meta">Built ${esc(catalogue.generatedAt)}.</p>`;
   return layout({ title: 'Attestation catalogue', root: '', body });
+}
+
+// The API page: Swagger UI over /openapi.yml, from this site's own copy of the library
+// (build.js writes it to vendor/swagger-ui/). The page's script, api.js, points "Try it
+// out" at this site's origin and checks the signature of every signed response.
+export function renderApi() {
+  const head = `
+<link rel="stylesheet" href="vendor/swagger-ui/swagger-ui.css">
+<style>
+main.api { max-width: 72rem; }
+/* Swagger UI draws its own colours: keep it light, also when the site is dark. */
+#swagger-ui { background: #fff; color-scheme: light; border-radius: 0.5rem; }
+</style>`;
+  const body = `<h1>API</h1>
+<p>The catalogue's API, described by <a href="/openapi.yml">its OpenAPI document</a>.
+"Try it out" sends requests to this site. A signed response is shown decoded, with a
+check of its signature against <a href="/.well-known/jwks.json">the signing keys</a>.</p>
+<noscript><p>This page needs JavaScript. Without it, see
+<a href="/openapi.yml">the OpenAPI document</a>.</p></noscript>
+<div id="swagger-ui"></div>`;
+  const scripts = `
+<script src="vendor/swagger-ui/swagger-ui-bundle.js"></script>
+<script type="module" src="api.js"></script>`;
+  return layout({ title: 'API - Attestation catalogue', root: '', body, head, scripts }).replace(
+    '<main>',
+    '<main class="api">',
+  );
 }
 
 // The entries of the "Version history": one per schema URI of each record in the chain,

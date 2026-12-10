@@ -1,0 +1,1472 @@
+{
+  "vct": "https://disability.digicredential.eu/credentials/0.2.0/EuropeanDisabilityCardVCT.json",
+  "name": "European Disability Card",
+  "description": "The European Disability Card of Directive (EU) 2024/2841 as an IETF SD-JWT VC: the holder's disability status, or entitlement to specific services based on a disability, is recognised by the issuing Member State. Draft, not a specification of the European Commission.",
+  "display": [
+    {
+      "locale": "en",
+      "name": "European Disability Card",
+      "description": "Proof of disability status, recognised in all EU Member States",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_en.svg",
+            "uri#integrity": "sha256-bcDua4gCZy6YJS+8u4mUzA50nETqivDzLX/zMcnxOcM="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "bg",
+      "name": "Европейска карта за хора с увреждания",
+      "description": "Доказателство за статус на лице с увреждане, признато във всички държави членки на ЕС",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_bg.svg",
+            "uri#integrity": "sha256-XKOMpzSXusWgtzC+t1JOsCAKghppQNBwo9KW1X4xt7A="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "cs",
+      "name": "Evropský průkaz osoby se zdravotním postižením",
+      "description": "Doklad o statusu osoby se zdravotním postižením uznávaný ve všech členských státech EU",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_cs.svg",
+            "uri#integrity": "sha256-J4YemDjqHfZEGNS02y7YBqoqT6T+JuYEtMk6B8HNSeI="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "da",
+      "name": "Europæisk handicapkort",
+      "description": "Bevis for handicapstatus, anerkendt i alle EU-medlemsstater",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_da.svg",
+            "uri#integrity": "sha256-FncOkEmBYcsQ/dtybVX4FFMdDi84GqP/+4TV6glAXiA="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "de",
+      "name": "Europäischer Behindertenausweis",
+      "description": "Nachweis des Behindertenstatus, anerkannt in allen EU-Mitgliedstaaten",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_de.svg",
+            "uri#integrity": "sha256-bM91xjlO5VZvhGalDTQ1fyi35lkU+eALUKElQ1qxEtA="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "el",
+      "name": "Ευρωπαϊκή κάρτα αναπηρίας",
+      "description": "Απόδειξη της ιδιότητας ατόμου με αναπηρία, αναγνωρισμένη σε όλα τα κράτη μέλη της ΕΕ",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_el.svg",
+            "uri#integrity": "sha256-AMwHMGH2IomzF9koU6XlNWe0DpS4u+RHD8/KSCsdVfc="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "es",
+      "name": "Tarjeta Europea de Discapacidad",
+      "description": "Prueba de la condición de persona con discapacidad, reconocida en todos los Estados miembros de la UE",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_es.svg",
+            "uri#integrity": "sha256-2u1UlOv2yPHSf9aYeZQ0DwcMZ1CbDjlmdhiyrhGP+HY="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "et",
+      "name": "Euroopa puudega inimese kaart",
+      "description": "Puude tõend, mida tunnustatakse kõigis ELi liikmesriikides",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_et.svg",
+            "uri#integrity": "sha256-ILqqyezfEL8NbTLR41ltSuWHC1VVc7tV+9X8R0zmnjA="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "fi",
+      "name": "Eurooppalainen vammaiskortti",
+      "description": "Todiste vammaisuudesta, tunnustetaan kaikissa EU:n jäsenvaltioissa",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_fi.svg",
+            "uri#integrity": "sha256-7R9C7A2DOY4NKs2LiJIBiMafp+sa/RZWXX6EYzEt+oI="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "fr",
+      "name": "Carte européenne du handicap",
+      "description": "Preuve du statut de personne handicapée, reconnue dans tous les États membres de l'UE",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_fr.svg",
+            "uri#integrity": "sha256-e8PNkoEiYIbMigMR+R/EOmaIJOmuhAgWJNrQANds/bI="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "ga",
+      "name": "Cárta Míchumais Eorpach",
+      "description": "Cruthúnas ar stádas míchumais, aitheanta i ngach Ballstát den Aontas Eorpach",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_ga.svg",
+            "uri#integrity": "sha256-AXokJ5+nN6y3BBy5Q36bx69WAyas9C9QMwdDG/fYkLg="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "hr",
+      "name": "Europska iskaznica za osobe s invaliditetom",
+      "description": "Dokaz o statusu osobe s invaliditetom, priznat u svim državama članicama EU-a",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_hr.svg",
+            "uri#integrity": "sha256-FLqHRqY3UKZEcJ4B9DmOPFgSZKXuXim/XWlqTezbb6U="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "hu",
+      "name": "Európai fogyatékossági kártya",
+      "description": "A fogyatékossági státusz igazolása, az EU minden tagállamában elismerve",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_hu.svg",
+            "uri#integrity": "sha256-rZC6ZQaeZt8gB1K2bediq2FZu75pQu463+x3lg8S/sA="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "it",
+      "name": "Carta europea della disabilità",
+      "description": "Prova della condizione di disabilità, riconosciuta in tutti gli Stati membri dell'UE",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_it.svg",
+            "uri#integrity": "sha256-hCTIOUvZH6BiLLBvu2f7kEuRORuCBGHTN/2OcPLh5Yg="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "lt",
+      "name": "Europos asmens su negalia kortelė",
+      "description": "Negalios statuso įrodymas, pripažįstamas visose ES valstybėse narėse",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_lt.svg",
+            "uri#integrity": "sha256-uHbRifgGm0LWDgDTPT/3ID8mAuunS8Xagkf6+L+/Cc0="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "lv",
+      "name": "Eiropas invaliditātes karte",
+      "description": "Invaliditātes statusa apliecinājums, atzīts visās ES dalībvalstīs",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_lv.svg",
+            "uri#integrity": "sha256-Rg6dy69h2k8bTRsxpddx6P245obgHzU9yh7E4pDxfdo="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "mt",
+      "name": "Kard Ewropea tad-Diżabilità",
+      "description": "Prova tal-istatus ta' diżabilità, rikonoxxuta fl-Istati Membri kollha tal-UE",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_mt.svg",
+            "uri#integrity": "sha256-lg4BSvtutp+8CHrWpm2JrEZbLCgL8vu7N8Ksec3fkHY="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "nl",
+      "name": "Europese kaart voor personen met een handicap",
+      "description": "Bewijs van de handicapstatus, erkend in alle EU-lidstaten",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_nl.svg",
+            "uri#integrity": "sha256-ExkIsTvjklhslPeenNo0gitnR0bO5QtStx2pD2iSSLU="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "pl",
+      "name": "Europejska karta osoby z niepełnosprawnością",
+      "description": "Potwierdzenie statusu osoby z niepełnosprawnością, uznawane we wszystkich państwach członkowskich UE",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_pl.svg",
+            "uri#integrity": "sha256-O0xGJTTIwNTsJSl2ijB83Y0AwpXVhXSwWulPqsiSVaI="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "pt",
+      "name": "Cartão europeu de deficiência",
+      "description": "Prova do estatuto de pessoa com deficiência, reconhecida em todos os Estados-Membros da UE",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_pt.svg",
+            "uri#integrity": "sha256-/tyRxK0pBk1mQIqrOWufmm0U+7MOC6zdPPQIx/Sd4IQ="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "ro",
+      "name": "Card european pentru dizabilitate",
+      "description": "Dovada statutului de persoană cu dizabilități, recunoscută în toate statele membre ale UE",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_ro.svg",
+            "uri#integrity": "sha256-e5u9T8T4mcN1UOM8UEionKkcxV7129mrC2Ev7mJlWpQ="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "sk",
+      "name": "Európsky preukaz osoby so zdravotným postihnutím",
+      "description": "Doklad o statuse osoby so zdravotným postihnutím uznávaný vo všetkých členských štátoch EÚ",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_sk.svg",
+            "uri#integrity": "sha256-dF4S2R40nbAtVtGGEPa5TsBzmxxYwjqzj/bl2HNfF8w="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "sl",
+      "name": "Evropska kartica ugodnosti za invalide",
+      "description": "Dokazilo o statusu invalida, priznano v vseh državah članicah EU",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_sl.svg",
+            "uri#integrity": "sha256-rcQGfJTPgoknbjwWrmTaS4EjlH5EaJu9Qo+mHOkNBxc="
+          }
+        ]
+      }
+    },
+    {
+      "locale": "sv",
+      "name": "EU-intyg om funktionsnedsättning",
+      "description": "Bevis om funktionsnedsättning som erkänns i alla EU:s medlemsstater",
+      "rendering": {
+        "simple": {
+          "background_color": "#004494",
+          "text_color": "#ffffff"
+        },
+        "svg_templates": [
+          {
+            "uri": "https://disability.digicredential.eu/templates/svg/EuropeanDisabilityCard_v1_sv.svg",
+            "uri#integrity": "sha256-4NeGFxLa9yfQ7ri26u9LwDntkPOGsFwUSwxqUv2sss0="
+          }
+        ]
+      }
+    }
+  ],
+  "claims": [
+    {
+      "path": [
+        "given_name"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Name"
+        },
+        {
+          "locale": "bg",
+          "label": "Име"
+        },
+        {
+          "locale": "cs",
+          "label": "Jméno"
+        },
+        {
+          "locale": "da",
+          "label": "Fornavn"
+        },
+        {
+          "locale": "de",
+          "label": "Vorname"
+        },
+        {
+          "locale": "el",
+          "label": "Όνομα"
+        },
+        {
+          "locale": "es",
+          "label": "Nombre"
+        },
+        {
+          "locale": "et",
+          "label": "Eesnimi"
+        },
+        {
+          "locale": "fi",
+          "label": "Etunimi"
+        },
+        {
+          "locale": "fr",
+          "label": "Prénom"
+        },
+        {
+          "locale": "ga",
+          "label": "Túsainm"
+        },
+        {
+          "locale": "hr",
+          "label": "Ime"
+        },
+        {
+          "locale": "hu",
+          "label": "Utónév"
+        },
+        {
+          "locale": "it",
+          "label": "Nome"
+        },
+        {
+          "locale": "lt",
+          "label": "Vardas"
+        },
+        {
+          "locale": "lv",
+          "label": "Vārds"
+        },
+        {
+          "locale": "mt",
+          "label": "Isem"
+        },
+        {
+          "locale": "nl",
+          "label": "Voornaam"
+        },
+        {
+          "locale": "pl",
+          "label": "Imię"
+        },
+        {
+          "locale": "pt",
+          "label": "Nome próprio"
+        },
+        {
+          "locale": "ro",
+          "label": "Prenume"
+        },
+        {
+          "locale": "sk",
+          "label": "Meno"
+        },
+        {
+          "locale": "sl",
+          "label": "Ime"
+        },
+        {
+          "locale": "sv",
+          "label": "Förnamn"
+        }
+      ],
+      "mandatory": true,
+      "sd": "allowed",
+      "svg_id": "given_name"
+    },
+    {
+      "path": [
+        "family_name"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Surname"
+        },
+        {
+          "locale": "bg",
+          "label": "Фамилия"
+        },
+        {
+          "locale": "cs",
+          "label": "Příjmení"
+        },
+        {
+          "locale": "da",
+          "label": "Efternavn"
+        },
+        {
+          "locale": "de",
+          "label": "Nachname"
+        },
+        {
+          "locale": "el",
+          "label": "Επώνυμο"
+        },
+        {
+          "locale": "es",
+          "label": "Apellidos"
+        },
+        {
+          "locale": "et",
+          "label": "Perekonnanimi"
+        },
+        {
+          "locale": "fi",
+          "label": "Sukunimi"
+        },
+        {
+          "locale": "fr",
+          "label": "Nom"
+        },
+        {
+          "locale": "ga",
+          "label": "Sloinne"
+        },
+        {
+          "locale": "hr",
+          "label": "Prezime"
+        },
+        {
+          "locale": "hu",
+          "label": "Vezetéknév"
+        },
+        {
+          "locale": "it",
+          "label": "Cognome"
+        },
+        {
+          "locale": "lt",
+          "label": "Pavardė"
+        },
+        {
+          "locale": "lv",
+          "label": "Uzvārds"
+        },
+        {
+          "locale": "mt",
+          "label": "Kunjom"
+        },
+        {
+          "locale": "nl",
+          "label": "Achternaam"
+        },
+        {
+          "locale": "pl",
+          "label": "Nazwisko"
+        },
+        {
+          "locale": "pt",
+          "label": "Apelido"
+        },
+        {
+          "locale": "ro",
+          "label": "Nume"
+        },
+        {
+          "locale": "sk",
+          "label": "Priezvisko"
+        },
+        {
+          "locale": "sl",
+          "label": "Priimek"
+        },
+        {
+          "locale": "sv",
+          "label": "Efternamn"
+        }
+      ],
+      "mandatory": true,
+      "sd": "allowed",
+      "svg_id": "family_name"
+    },
+    {
+      "path": [
+        "birthdate"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Date of birth"
+        },
+        {
+          "locale": "bg",
+          "label": "Дата на раждане"
+        },
+        {
+          "locale": "cs",
+          "label": "Datum narození"
+        },
+        {
+          "locale": "da",
+          "label": "Fødselsdato"
+        },
+        {
+          "locale": "de",
+          "label": "Geburtsdatum"
+        },
+        {
+          "locale": "el",
+          "label": "Ημερομηνία γέννησης"
+        },
+        {
+          "locale": "es",
+          "label": "Fecha de nacimiento"
+        },
+        {
+          "locale": "et",
+          "label": "Sünniaeg"
+        },
+        {
+          "locale": "fi",
+          "label": "Syntymäaika"
+        },
+        {
+          "locale": "fr",
+          "label": "Date de naissance"
+        },
+        {
+          "locale": "ga",
+          "label": "Dáta breithe"
+        },
+        {
+          "locale": "hr",
+          "label": "Datum rođenja"
+        },
+        {
+          "locale": "hu",
+          "label": "Születési idő"
+        },
+        {
+          "locale": "it",
+          "label": "Data di nascita"
+        },
+        {
+          "locale": "lt",
+          "label": "Gimimo data"
+        },
+        {
+          "locale": "lv",
+          "label": "Dzimšanas datums"
+        },
+        {
+          "locale": "mt",
+          "label": "Data tat-twelid"
+        },
+        {
+          "locale": "nl",
+          "label": "Geboortedatum"
+        },
+        {
+          "locale": "pl",
+          "label": "Data urodzenia"
+        },
+        {
+          "locale": "pt",
+          "label": "Data de nascimento"
+        },
+        {
+          "locale": "ro",
+          "label": "Data nașterii"
+        },
+        {
+          "locale": "sk",
+          "label": "Dátum narodenia"
+        },
+        {
+          "locale": "sl",
+          "label": "Datum rojstva"
+        },
+        {
+          "locale": "sv",
+          "label": "Födelsedatum"
+        }
+      ],
+      "mandatory": true,
+      "sd": "allowed",
+      "svg_id": "birthdate"
+    },
+    {
+      "path": [
+        "picture"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Picture"
+        },
+        {
+          "locale": "bg",
+          "label": "Снимка"
+        },
+        {
+          "locale": "cs",
+          "label": "Fotografie"
+        },
+        {
+          "locale": "da",
+          "label": "Billede"
+        },
+        {
+          "locale": "de",
+          "label": "Lichtbild"
+        },
+        {
+          "locale": "el",
+          "label": "Φωτογραφία"
+        },
+        {
+          "locale": "es",
+          "label": "Fotografía"
+        },
+        {
+          "locale": "et",
+          "label": "Foto"
+        },
+        {
+          "locale": "fi",
+          "label": "Kuva"
+        },
+        {
+          "locale": "fr",
+          "label": "Photographie"
+        },
+        {
+          "locale": "ga",
+          "label": "Pictiúr"
+        },
+        {
+          "locale": "hr",
+          "label": "Slika"
+        },
+        {
+          "locale": "hu",
+          "label": "Fénykép"
+        },
+        {
+          "locale": "it",
+          "label": "Fotografia"
+        },
+        {
+          "locale": "lt",
+          "label": "Nuotrauka"
+        },
+        {
+          "locale": "lv",
+          "label": "Fotoattēls"
+        },
+        {
+          "locale": "mt",
+          "label": "Ritratt"
+        },
+        {
+          "locale": "nl",
+          "label": "Foto"
+        },
+        {
+          "locale": "pl",
+          "label": "Zdjęcie"
+        },
+        {
+          "locale": "pt",
+          "label": "Fotografia"
+        },
+        {
+          "locale": "ro",
+          "label": "Fotografie"
+        },
+        {
+          "locale": "sk",
+          "label": "Fotografia"
+        },
+        {
+          "locale": "sl",
+          "label": "Slika"
+        },
+        {
+          "locale": "sv",
+          "label": "Bild"
+        }
+      ],
+      "sd": "allowed"
+    },
+    {
+      "path": [
+        "document_number"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Card serial number"
+        },
+        {
+          "locale": "bg",
+          "label": "Сериен номер на картата"
+        },
+        {
+          "locale": "cs",
+          "label": "Sériové číslo průkazu"
+        },
+        {
+          "locale": "da",
+          "label": "Kortets serienummer"
+        },
+        {
+          "locale": "de",
+          "label": "Seriennummer des Ausweises"
+        },
+        {
+          "locale": "el",
+          "label": "Σειριακός αριθμός κάρτας"
+        },
+        {
+          "locale": "es",
+          "label": "Número de serie de la tarjeta"
+        },
+        {
+          "locale": "et",
+          "label": "Kaardi seerianumber"
+        },
+        {
+          "locale": "fi",
+          "label": "Kortin sarjanumero"
+        },
+        {
+          "locale": "fr",
+          "label": "Numéro de série de la carte"
+        },
+        {
+          "locale": "ga",
+          "label": "Sraithuimhir an chárta"
+        },
+        {
+          "locale": "hr",
+          "label": "Serijski broj iskaznice"
+        },
+        {
+          "locale": "hu",
+          "label": "A kártya sorozatszáma"
+        },
+        {
+          "locale": "it",
+          "label": "Numero di serie della carta"
+        },
+        {
+          "locale": "lt",
+          "label": "Kortelės serijos numeris"
+        },
+        {
+          "locale": "lv",
+          "label": "Kartes sērijas numurs"
+        },
+        {
+          "locale": "mt",
+          "label": "Numru tas-serje tal-kard"
+        },
+        {
+          "locale": "nl",
+          "label": "Serienummer van de kaart"
+        },
+        {
+          "locale": "pl",
+          "label": "Numer seryjny karty"
+        },
+        {
+          "locale": "pt",
+          "label": "Número de série do cartão"
+        },
+        {
+          "locale": "ro",
+          "label": "Numărul de serie al cardului"
+        },
+        {
+          "locale": "sk",
+          "label": "Sériové číslo preukazu"
+        },
+        {
+          "locale": "sl",
+          "label": "Serijska številka kartice"
+        },
+        {
+          "locale": "sv",
+          "label": "Serienummer"
+        }
+      ],
+      "mandatory": true,
+      "sd": "allowed",
+      "svg_id": "document_number"
+    },
+    {
+      "path": [
+        "date_of_issuance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Date of issuance"
+        },
+        {
+          "locale": "bg",
+          "label": "Дата на издаване"
+        },
+        {
+          "locale": "cs",
+          "label": "Datum vydání"
+        },
+        {
+          "locale": "da",
+          "label": "Udstedelsesdato"
+        },
+        {
+          "locale": "de",
+          "label": "Ausstellungsdatum"
+        },
+        {
+          "locale": "el",
+          "label": "Ημερομηνία έκδοσης"
+        },
+        {
+          "locale": "es",
+          "label": "Fecha de expedición"
+        },
+        {
+          "locale": "et",
+          "label": "Väljastamise kuupäev"
+        },
+        {
+          "locale": "fi",
+          "label": "Myöntämispäivä"
+        },
+        {
+          "locale": "fr",
+          "label": "Date de délivrance"
+        },
+        {
+          "locale": "ga",
+          "label": "Dáta eisiúna"
+        },
+        {
+          "locale": "hr",
+          "label": "Datum izdavanja"
+        },
+        {
+          "locale": "hu",
+          "label": "Kiállítás dátuma"
+        },
+        {
+          "locale": "it",
+          "label": "Data di rilascio"
+        },
+        {
+          "locale": "lt",
+          "label": "Išdavimo data"
+        },
+        {
+          "locale": "lv",
+          "label": "Izdošanas datums"
+        },
+        {
+          "locale": "mt",
+          "label": "Data tal-ħruġ"
+        },
+        {
+          "locale": "nl",
+          "label": "Datum van afgifte"
+        },
+        {
+          "locale": "pl",
+          "label": "Data wydania"
+        },
+        {
+          "locale": "pt",
+          "label": "Data de emissão"
+        },
+        {
+          "locale": "ro",
+          "label": "Data emiterii"
+        },
+        {
+          "locale": "sk",
+          "label": "Dátum vydania"
+        },
+        {
+          "locale": "sl",
+          "label": "Datum izdaje"
+        },
+        {
+          "locale": "sv",
+          "label": "Utfärdandedatum"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never",
+      "svg_id": "date_of_issuance"
+    },
+    {
+      "path": [
+        "date_of_expiry"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Expiry date"
+        },
+        {
+          "locale": "bg",
+          "label": "Срок на валидност"
+        },
+        {
+          "locale": "cs",
+          "label": "Datum skončení platnosti"
+        },
+        {
+          "locale": "da",
+          "label": "Udløbsdato"
+        },
+        {
+          "locale": "de",
+          "label": "Ablaufdatum"
+        },
+        {
+          "locale": "el",
+          "label": "Ημερομηνία λήξης"
+        },
+        {
+          "locale": "es",
+          "label": "Fecha de caducidad"
+        },
+        {
+          "locale": "et",
+          "label": "Kehtivuse lõpp"
+        },
+        {
+          "locale": "fi",
+          "label": "Viimeinen voimassaolopäivä"
+        },
+        {
+          "locale": "fr",
+          "label": "Date d'expiration"
+        },
+        {
+          "locale": "ga",
+          "label": "Dáta éaga"
+        },
+        {
+          "locale": "hr",
+          "label": "Datum isteka"
+        },
+        {
+          "locale": "hu",
+          "label": "Lejárat dátuma"
+        },
+        {
+          "locale": "it",
+          "label": "Data di scadenza"
+        },
+        {
+          "locale": "lt",
+          "label": "Galiojimo pabaigos data"
+        },
+        {
+          "locale": "lv",
+          "label": "Derīguma termiņš"
+        },
+        {
+          "locale": "mt",
+          "label": "Data tal-iskadenza"
+        },
+        {
+          "locale": "nl",
+          "label": "Vervaldatum"
+        },
+        {
+          "locale": "pl",
+          "label": "Data ważności"
+        },
+        {
+          "locale": "pt",
+          "label": "Data de validade"
+        },
+        {
+          "locale": "ro",
+          "label": "Data expirării"
+        },
+        {
+          "locale": "sk",
+          "label": "Dátum uplynutia platnosti"
+        },
+        {
+          "locale": "sl",
+          "label": "Datum izteka veljavnosti"
+        },
+        {
+          "locale": "sv",
+          "label": "Sista giltighetsdag"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never",
+      "svg_id": "date_of_expiry"
+    },
+    {
+      "path": [
+        "issuing_country"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Issuing country"
+        },
+        {
+          "locale": "bg",
+          "label": "Държава на издаване"
+        },
+        {
+          "locale": "cs",
+          "label": "Stát vydání"
+        },
+        {
+          "locale": "da",
+          "label": "Udstedende land"
+        },
+        {
+          "locale": "de",
+          "label": "Ausstellungsstaat"
+        },
+        {
+          "locale": "el",
+          "label": "Κράτος έκδοσης"
+        },
+        {
+          "locale": "es",
+          "label": "País de expedición"
+        },
+        {
+          "locale": "et",
+          "label": "Väljaandnud riik"
+        },
+        {
+          "locale": "fi",
+          "label": "Myöntäjämaa"
+        },
+        {
+          "locale": "fr",
+          "label": "Pays de délivrance"
+        },
+        {
+          "locale": "ga",
+          "label": "Tír eisiúna"
+        },
+        {
+          "locale": "hr",
+          "label": "Država izdavanja"
+        },
+        {
+          "locale": "hu",
+          "label": "Kiállító ország"
+        },
+        {
+          "locale": "it",
+          "label": "Paese di rilascio"
+        },
+        {
+          "locale": "lt",
+          "label": "Išdavusi valstybė"
+        },
+        {
+          "locale": "lv",
+          "label": "Izdevēja valsts"
+        },
+        {
+          "locale": "mt",
+          "label": "Pajjiż tal-ħruġ"
+        },
+        {
+          "locale": "nl",
+          "label": "Land van afgifte"
+        },
+        {
+          "locale": "pl",
+          "label": "Państwo wydania"
+        },
+        {
+          "locale": "pt",
+          "label": "País de emissão"
+        },
+        {
+          "locale": "ro",
+          "label": "Țara emitentă"
+        },
+        {
+          "locale": "sk",
+          "label": "Štát vydania"
+        },
+        {
+          "locale": "sl",
+          "label": "Država izdaje"
+        },
+        {
+          "locale": "sv",
+          "label": "Utfärdande land"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never",
+      "svg_id": "issuing_country"
+    },
+    {
+      "path": [
+        "issuing_authority"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Issuing authority"
+        },
+        {
+          "locale": "bg",
+          "label": "Издаващ орган"
+        },
+        {
+          "locale": "cs",
+          "label": "Vydávající orgán"
+        },
+        {
+          "locale": "da",
+          "label": "Udstedende myndighed"
+        },
+        {
+          "locale": "de",
+          "label": "Ausstellende Behörde"
+        },
+        {
+          "locale": "el",
+          "label": "Αρχή έκδοσης"
+        },
+        {
+          "locale": "es",
+          "label": "Autoridad expedidora"
+        },
+        {
+          "locale": "et",
+          "label": "Väljaandnud asutus"
+        },
+        {
+          "locale": "fi",
+          "label": "Myöntäjä"
+        },
+        {
+          "locale": "fr",
+          "label": "Autorité de délivrance"
+        },
+        {
+          "locale": "ga",
+          "label": "Údarás eisiúna"
+        },
+        {
+          "locale": "hr",
+          "label": "Tijelo koje je izdalo iskaznicu"
+        },
+        {
+          "locale": "hu",
+          "label": "Kiállító hatóság"
+        },
+        {
+          "locale": "it",
+          "label": "Autorità di rilascio"
+        },
+        {
+          "locale": "lt",
+          "label": "Išdavusi institucija"
+        },
+        {
+          "locale": "lv",
+          "label": "Izdevēja iestāde"
+        },
+        {
+          "locale": "mt",
+          "label": "Awtorità tal-ħruġ"
+        },
+        {
+          "locale": "nl",
+          "label": "Afgevende instantie"
+        },
+        {
+          "locale": "pl",
+          "label": "Organ wydający"
+        },
+        {
+          "locale": "pt",
+          "label": "Autoridade emissora"
+        },
+        {
+          "locale": "ro",
+          "label": "Autoritatea emitentă"
+        },
+        {
+          "locale": "sk",
+          "label": "Vydávajúci orgán"
+        },
+        {
+          "locale": "sl",
+          "label": "Organ izdaje"
+        },
+        {
+          "locale": "sv",
+          "label": "Utfärdande myndighet"
+        }
+      ],
+      "sd": "allowed"
+    },
+    {
+      "path": [
+        "assistance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Assistance (A)"
+        },
+        {
+          "locale": "bg",
+          "label": "Асистенция (A)"
+        },
+        {
+          "locale": "cs",
+          "label": "Asistence (A)"
+        },
+        {
+          "locale": "da",
+          "label": "Assistance (A)"
+        },
+        {
+          "locale": "de",
+          "label": "Assistenz (A)"
+        },
+        {
+          "locale": "el",
+          "label": "Υποστήριξη (A)"
+        },
+        {
+          "locale": "es",
+          "label": "Asistencia (A)"
+        },
+        {
+          "locale": "et",
+          "label": "Abistamine (A)"
+        },
+        {
+          "locale": "fi",
+          "label": "Avustaja (A)"
+        },
+        {
+          "locale": "fr",
+          "label": "Assistance (A)"
+        },
+        {
+          "locale": "ga",
+          "label": "Cúnamh (A)"
+        },
+        {
+          "locale": "hr",
+          "label": "Pomoć (A)"
+        },
+        {
+          "locale": "hu",
+          "label": "Segítő (A)"
+        },
+        {
+          "locale": "it",
+          "label": "Assistenza (A)"
+        },
+        {
+          "locale": "lt",
+          "label": "Pagalba (A)"
+        },
+        {
+          "locale": "lv",
+          "label": "Palīdzība (A)"
+        },
+        {
+          "locale": "mt",
+          "label": "Assistenza (A)"
+        },
+        {
+          "locale": "nl",
+          "label": "Assistentie (A)"
+        },
+        {
+          "locale": "pl",
+          "label": "Asystencja (A)"
+        },
+        {
+          "locale": "pt",
+          "label": "Assistência (A)"
+        },
+        {
+          "locale": "ro",
+          "label": "Asistență (A)"
+        },
+        {
+          "locale": "sk",
+          "label": "Asistencia (A)"
+        },
+        {
+          "locale": "sl",
+          "label": "Pomoč (A)"
+        },
+        {
+          "locale": "sv",
+          "label": "Assistans (A)"
+        }
+      ],
+      "sd": "allowed",
+      "svg_id": "assistance"
+    }
+  ]
+}

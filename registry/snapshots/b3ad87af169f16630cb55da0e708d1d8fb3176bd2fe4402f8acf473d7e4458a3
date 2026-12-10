@@ -1,0 +1,22 @@
+{
+  "id": "48ce3ff7-be0a-4b2e-a834-e67c8fada39b",
+  "version": "0.3.0",
+  "rulebookURI": "https://disability.digicredential.eu/rulebooks/european-disability-card/0.3/rulebook-european-disability-card.html",
+  "trustedAuthorities": [
+    {
+      "frameworkType": "openid_federation",
+      "value": "https://disability-card-issuers.trustregistry.eu"
+    }
+  ],
+  "attestationLoS": "iso_18045_high",
+  "bindingType": "key",
+  "supportedFormats": [
+    "dc+sd-jwt"
+  ],
+  "schemaURIs": [
+    {
+      "formatIdentifier": "dc+sd-jwt",
+      "uri": "https://disability.digicredential.eu/credentials/0.2.0/EuropeanDisabilityCardVCT.json"
+    }
+  ]
+}

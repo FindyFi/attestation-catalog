@@ -20,8 +20,8 @@ const fixture = (name) => readFile(new URL(`./fixtures/build/${name}`, import.me
 
 const OB = 'https://openbadge.digicredential.eu';
 const URLS = {
-  meta: `${OB}/rulebooks/open-badge/0.1/schema-meta.json`,
-  rulebook: `${OB}/rulebooks/open-badge/0.1/rulebook-open-badge.html`,
+  meta: `${OB}/rulebooks/open-badge/0.3/schema-meta.json`,
+  rulebook: `${OB}/rulebooks/open-badge/0.3/rulebook-open-badge.html`,
   vct: `${OB}/credentials/4.0.0/OpenBadgeVCT.json`,
   v1: `${OB}/credentials/v1/OpenBadgeVCT`,
   v2: `${OB}/credentials/v2/OpenBadgeVCT`,

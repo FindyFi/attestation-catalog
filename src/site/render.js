@@ -208,6 +208,7 @@ ${description ? `<p>${esc(description)}</p>` : ''}
 ${row('SchemaMeta version', esc(meta.version))}
 ${row('SchemaMeta id', `<code>${esc(meta.id)}</code>`)}
 ${row('Rulebook', meta.rulebookURI ? external(meta.rulebookURI) : 'None')}
+${record.documentation ? row('Documentation', external(record.documentation)) : ''}
 ${row('Formats', meta.supportedFormats.map((f) => `<code>${esc(f)}</code>`).join(', '))}
 ${row('Level of security', `<code>${esc(meta.attestationLoS)}</code>`)}
 ${row('Binding type', `<code>${esc(meta.bindingType)}</code>`)}

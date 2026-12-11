@@ -138,6 +138,19 @@ describe('site', () => {
     assert.ok(hrefs(html).includes(`/v1/schemas/${id}`));
   });
 
+  it("links the maintainer's documentation only when the record has it", () => {
+    const record = catalogue.records.find((r) => r.slug === CUR);
+    assert.ok(!pages[CUR].includes('<dt>Documentation</dt>'));
+    const html = renderType(catalogue, {
+      ...record,
+      documentation: 'https://types.example.org/#d',
+    });
+    assert.match(
+      html,
+      /<dt>Rulebook<\/dt>\s*<dd>.*<\/dd>\s*<dt>Documentation<\/dt>\s*<dd><a href="https:\/\/types\.example\.org\/#d">/,
+    );
+  });
+
   it('lists a field only when it has more than one item', () => {
     const dd = (html, term) =>
       html.match(new RegExp(`<dt>${term}</dt>\\s*<dd>([\\s\\S]*?)</dd>`))[1];

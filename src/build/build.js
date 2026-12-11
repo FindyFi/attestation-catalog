@@ -1,6 +1,6 @@
 // Builds the catalogue from the registry: fetches every registered SchemaMeta record, its
-// schema files, superseded schema files and rulebook, checks them against the registry's
-// pins and the catalogue's policy, and returns the catalogue object. Any failure fails the
+// schema files, superseded schema files, rulebook and documentation page, checks them
+// against the registry's pins and the catalogue's policy, and returns the catalogue object. Any failure fails the
 // whole build, and nothing is written.
 //
 // Every pin has a snapshot, registry/snapshots/<hex SHA-256>, a byte-exact copy of the
@@ -44,6 +44,8 @@ const registryRecordErrors = validator({
     registered: DATE,
     supersededBy: { type: 'string', format: 'uuid' },
     since: DATE,
+    // The maintainer's own pages about the type (examples, guides). Not pinned: it changes.
+    documentation: HTTPS_URI,
     schemaMeta: {
       type: 'object',
       properties: { uri: HTTPS_URI, integrity: PIN },
@@ -302,14 +304,19 @@ async function checkRecord(slug, registered, anchors, context) {
     );
   }
 
-  await attempt(schemaMeta.rulebookURI, async () => {
-    try {
-      await get(schemaMeta.rulebookURI, options);
-    } catch (e) {
-      if (!(e instanceof Problem) || !superseded) throw e;
-      options.warn(`warning: ${slug}: ${schemaMeta.rulebookURI}: ${e.message}`);
-    }
-  });
+  // The rulebook and the documentation must resolve, but aren't pinned: a site rebuild
+  // changes their bytes. For a superseded record, a missing page is only a warning.
+  const resolves = (url) =>
+    attempt(url, async () => {
+      try {
+        await get(withoutFragment(url), options);
+      } catch (e) {
+        if (!(e instanceof Problem) || !superseded) throw e;
+        options.warn(`warning: ${slug}: ${url}: ${e.message}`);
+      }
+    });
+  await resolves(schemaMeta.rulebookURI);
+  if (registered.documentation !== undefined) await resolves(registered.documentation);
 
   const pinned = registered.schemas;
   const published = new Set(schemaMeta.schemaURIs.map((s) => s.uri));
@@ -358,7 +365,7 @@ async function checkRecord(slug, registered, anchors, context) {
       slug,
       registered: registered.registered,
       status: superseded ? 'superseded' : 'current',
-      ...pick(registered, ['supersededBy', 'since']),
+      ...pick(registered, ['supersededBy', 'since', 'documentation']),
       schemaMeta,
       source: { uri: source.uri, integrity: source.integrity },
       schemas,
@@ -472,8 +479,8 @@ export async function buildCatalogue({ out = 'dist/catalogue.json', ...options }
 
 // Returns a registry record with the current hashes of a record's files: its
 // schema-meta.json (from `uri`, or the registered one), every schema it lists, and every
-// superseded URL already in the registry file. Keeps `registered`, `supersededBy` and
-// `since` from the registry file; a new record is registered today. For registering or
+// superseded URL already in the registry file. Keeps `registered`, `supersededBy`, `since`
+// and `documentation` from the registry file; a new record is registered today. For registering or
 // updating a record.
 export async function currentPins(
   slug,
@@ -525,7 +532,7 @@ export async function currentPins(
   return {
     id: schemaMeta.record.id,
     registered: registered.registered ?? now().toISOString().slice(0, 10),
-    ...pick(registered, ['supersededBy', 'since']),
+    ...pick(registered, ['supersededBy', 'since', 'documentation']),
     schemaMeta: { uri: source, integrity: schemaMeta.integrity },
     schemas: await pinsOf(schemaURIs.map((s) => s.uri)),
     superseded: await withVersions(

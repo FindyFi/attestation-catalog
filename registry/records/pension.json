@@ -1,6 +1,7 @@
 {
   "id": "de8a05ef-a44a-493a-b8ea-db3d1f185e7b",
   "registered": "2026-12-06",
+  "documentation": "https://alennusperuste.todiste.fi/",
   "schemaMeta": {
     "uri": "https://alennusperuste.todiste.fi/rulebooks/pension/0.2/schema-meta.json",
     "integrity": "sha256-dVy2m5v50aaR5c3e6z0eTtHuKpfOesF72AhNiQcJLV4="

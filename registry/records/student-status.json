@@ -1,6 +1,7 @@
 {
   "id": "9127a551-51c9-42bb-81e6-d8369a7755f1",
   "registered": "2026-12-06",
+  "documentation": "https://openbadge.digicredential.eu/#student-status",
   "schemaMeta": {
     "uri": "https://openbadge.digicredential.eu/rulebooks/student-status/0.2/schema-meta.json",
     "integrity": "sha256-53NwD5yOv9pLpN6IiWMLrSGITTgw59KjnEkbpfKK9pk="

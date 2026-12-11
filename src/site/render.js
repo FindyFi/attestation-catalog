@@ -3,6 +3,8 @@
 // neutral catalogue.css and a theme over it (findynet.css). Deleting the theme's file and
 // its <link> gives the neutral look back. The type pages and the index have no JavaScript;
 // only api.html has, and it loads it from this site (see renderApi).
+import { Marked } from 'marked';
+
 import { anchorFor, chainOf, latestOf } from '../catalogue.js';
 
 export const esc = (value) =>
@@ -34,7 +36,10 @@ function display(record) {
 export const nameOf = (record) => display(record).name ?? record.slug;
 export const statusOf = (record) => (/^0\./.test(record.schemaMeta.version) ? 'Draft' : 'Accepted');
 
-const layout = ({ title, root, body, head = '', scripts = '' }) => `<!DOCTYPE html>
+const FOOTER = `Records follow EC TS11 v1.0.1. Each record is also available as a signed
+JSON response; see the links on this page.`;
+
+const layout = ({ title, root, body, head = '', scripts = '', footer = FOOTER }) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -50,8 +55,7 @@ const layout = ({ title, root, body, head = '', scripts = '' }) => `<!DOCTYPE ht
 <main>
 ${body}
 </main>
-<footer>Records follow EC TS11 v1.0.1. Each record is also available as a signed
-JSON response; see the links on this page.</footer>${scripts}
+<footer>${footer}</footer>${scripts}
 </body>
 </html>
 `;
@@ -75,6 +79,7 @@ type's maintainer publishes. Superseded versions are listed on the page of their
 <a href="/.well-known/jwks.json">the signing keys (JWKS)</a> and
 <a href="/openapi.yml">the API description (OpenAPI)</a>;
 <a href="api.html">try the API in your browser</a>.</p>
+<p>Maintain an attestation type? <a href="${GUIDE_PAGE}">Register it in this catalogue</a>.</p>
 ${current.length ? `<ul class="types">\n${items}\n</ul>` : '<p>No attestation types are registered yet.</p>'}
 <p class="meta">Built ${esc(catalogue.generatedAt)}.</p>`;
   return layout({ title: 'Attestation catalogue', root: '', body });
@@ -115,6 +120,52 @@ checked against <a href="/.well-known/jwks.json">the signing keys</a>. Descripti
     '<main>',
     '<main class="api">',
   );
+}
+
+// The maintainers' guide, docs/registering-a-type.md, as a page of the site. Its relative
+// links point into the repository, where the Markdown also reads well; on the site they
+// point at the repository (`repository`, its web URL) or at what the site serves itself.
+export const GUIDE_PAGE = 'register.html';
+export const GUIDE_SOURCE = 'docs/registering-a-type.md';
+const GUIDE_LINKS = {
+  '../spec/schema-meta.schema.json': '/schema-meta.schema.json',
+  '../templates/attestation-rulebook.md': 'templates/attestation-rulebook.md',
+};
+
+// GitHub's heading ids: lowercase, punctuation dropped, spaces as hyphens.
+const headingId = (text) =>
+  text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s-]/gu, '')
+    .trim()
+    .replace(/\s/g, '-');
+
+export function renderGuide(markdown, repository) {
+  const unknown = [];
+  const marked = new Marked({
+    walkTokens(token) {
+      if (token.type !== 'link' || /^(https?:|#)/i.test(token.href)) return;
+      if (token.href === '../') token.href = repository;
+      else if (Object.hasOwn(GUIDE_LINKS, token.href)) token.href = GUIDE_LINKS[token.href];
+      else unknown.push(token.href);
+    },
+    renderer: {
+      heading({ tokens, depth, text }) {
+        return `<h${depth} id="${esc(headingId(text))}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
+      },
+    },
+  });
+  const body = marked.parse(markdown);
+  if (unknown.length > 0) {
+    throw new Error(`${GUIDE_SOURCE}: links the site can't serve: ${unknown.join(', ')}`);
+  }
+  const title = markdown.match(/^# (.+)$/m)?.[1] ?? 'Registering an attestation type';
+  return layout({
+    title: `${title} - Attestation catalogue`,
+    root: '',
+    body: `<p class="crumb"><a href="index.html">All types</a></p>\n${body}`,
+    footer: 'Records follow EC TS11 v1.0.1.',
+  }).replace('<main>', '<main class="guide">');
 }
 
 // The entries of the "Version history": one per schema URI of each record in the chain,

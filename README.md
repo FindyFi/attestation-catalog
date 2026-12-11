@@ -87,29 +87,9 @@ type: OpenID Federation has none for a catalogue of attestations.
 
 ## Registering or updating a type
 
-You maintain a type; you do not need to use any particular host or tool.
-
-1. Publish your files at HTTPS URLs of your choosing: the SchemaMeta record
-   (`schema-meta.json`), the schema (VCT) and the Attestation Rulebook it points to.
-2. In a clone of this repository run `npm ci`, then
-   `npm run build:catalogue -- --print-pins <slug> <schema-meta.json URL>`. It fetches
-   the files and prints `registry/records/<slug>.json`, with the content hash (pin) of
-   each file. Save the output there. To update a type, publish the new files, then run
-   the same command (the URL is optional if the record exists) to get new pins.
-3. When you replace a schema URL, keep the old one under `superseded` so the history
-   stays. Each entry is a pin string or `{ "integrity": "<pin>", "version": "v1" }`; the
-   optional `version` labels that older URL in the history. List the URLs first (any
-   value), then run `--print-pins` to fill in the pins.
-4. Optionally, add `"documentation": "<HTTPS URL>"`: your own pages about the type, such
-   as examples and guides. The type's page links to it next to the rulebook. Like the
-   rulebook, it must resolve but isn't pinned: the pages may change without a new pull
-   request. `--print-pins` keeps it.
-5. Run `npm run build:catalogue -- --snapshot <slug>` to save the pinned files to
-   `registry/snapshots/`, and `npm run build` to check the whole catalogue.
-6. Open a pull request here with the record and its snapshots.
-
-The catalogue shows only content that matches its pins, so a change to a published file
-reaches the catalogue only through a new pull request.
+[docs/registering-a-type.md](docs/registering-a-type.md) is the guide for a type's
+maintainer: what to publish, the checks the catalogue runs, how to register a type and how
+to update it. The site serves it as `register.html`, linked from the front page.
 
 ## Running locally
 

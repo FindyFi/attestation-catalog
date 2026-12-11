@@ -18,6 +18,9 @@ repository registers those URLs and pins their content.
 - `src/build/`: builds `dist/catalogue.json` from the registry. `src/site/`: builds the
   static pages into `dist/site/`. `src/signing.js`: signing key and JWKS. `src/app.js`,
   `src/server.js`: the API.
+- `docs/`: `registering-a-type.md`, the maintainers' guide, which the site renders as
+  `register.html` (its relative links must map to the site, see `renderGuide`), and
+  `hosting.md`.
 - `templates/`: the Attestation Rulebook template a maintainer may use; its README gives
   the principles. It must stay usable with or without a governing framework.
 - `test/`: `node --test`. `test/fixtures/` holds byte-exact copies of published files;

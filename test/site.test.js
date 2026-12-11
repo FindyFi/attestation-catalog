@@ -7,7 +7,8 @@ import { before, describe, it } from 'node:test';
 
 import { anchorFor, loadCatalogue } from '../src/catalogue.js';
 import { buildSite } from '../src/site/build.js';
-import { renderType } from '../src/site/render.js';
+import { renderGuide, renderType } from '../src/site/render.js';
+import { repositoryUrl } from '../src/site/build.js';
 import { collapsedInfo, decodeAndVerify, describeResult, localSpec } from '../src/site/api.js';
 import { loadSigner } from '../src/signing.js';
 import { exportJWK, generateKeyPair } from 'jose';
@@ -34,6 +35,7 @@ before(async (t) => {
   await buildSite(catalogue, dir);
   pages.index = await readFile(join(dir, 'index.html'), 'utf8');
   pages.api = await readFile(join(dir, 'api.html'), 'utf8');
+  pages.register = await readFile(join(dir, 'register.html'), 'utf8');
   for (const r of catalogue.records) {
     pages[r.slug] = await readFile(join(dir, 'types', `${r.slug}.html`), 'utf8');
   }
@@ -57,6 +59,8 @@ describe('site', () => {
       'index.html',
       'logo.png',
       'logo.svg',
+      'register.html',
+      'templates',
       'types',
       'vendor',
     ]);
@@ -78,6 +82,7 @@ describe('site', () => {
     assert.ok(links.includes('/.well-known/jwks.json'));
     assert.ok(links.includes('/openapi.yml'));
     assert.ok(links.includes('api.html'));
+    assert.ok(links.includes('register.html'));
   });
 
   it('has no scripts and no external resources', () => {
@@ -86,7 +91,7 @@ describe('site', () => {
       assert.ok(!/<script|<iframe|<(link|img)[^>]+(href|src)="https?:/i.test(html));
       assert.deepEqual(
         [...html.matchAll(/<link rel="stylesheet" href="([^"]*)">/g)].map((m) => m[1]),
-        html === pages.index
+        html === pages.index || html === pages.register
           ? ['catalogue.css', 'findynet.css']
           : ['../catalogue.css', '../findynet.css'],
         'the theme after the neutral stylesheet',
@@ -98,9 +103,14 @@ describe('site', () => {
 
   it('points every link at something that exists', async () => {
     const recordIds = new Set(catalogue.records.map((r) => r.schemaMeta.id));
-    const rootPaths = new Set(['/.well-known/jwks.json', '/openapi.yml', '/v1/schemas']);
+    const rootPaths = new Set([
+      '/.well-known/jwks.json',
+      '/openapi.yml',
+      '/schema-meta.schema.json',
+      '/v1/schemas',
+    ]);
     for (const [name, html] of Object.entries(pages)) {
-      const base = name === 'index' || name === 'api' ? dir : join(dir, 'types');
+      const base = ['index', 'api', 'register'].includes(name) ? dir : join(dir, 'types');
       const all = ids(html);
       assert.equal(new Set(all).size, all.length, `${name}: duplicate ids`);
       for (const href of hrefs(html)) {
@@ -109,6 +119,8 @@ describe('site', () => {
           assert.ok(recordIds.has(href.slice('/v1/schemas/'.length)), `${name}: ${href}`);
         } else if (href.startsWith('/')) {
           assert.ok(rootPaths.has(href), `${name}: ${href}`);
+        } else if (href.startsWith('#')) {
+          assert.ok(all.includes(href.slice(1)), `${name}: ${href} has no anchor`);
         } else {
           const [file, fragment] = href.split('#');
           assert.ok(await exists(join(base, file)), `${name}: ${href} does not exist`);
@@ -501,5 +513,55 @@ describe('the API page, folded', () => {
   it('is installed in the page script', async () => {
     const script = await readFile(new URL('../src/site/api.js', import.meta.url), 'utf8');
     assert.match(script, /plugins: \[collapsedInfo\]/);
+  });
+});
+
+describe("the maintainers' guide", () => {
+  it('renders docs/registering-a-type.md with ids on its headings', () => {
+    const html = pages.register;
+    assert.match(
+      html,
+      /<h1 id="registering-an-attestation-type">Registering an attestation type<\/h1>/,
+    );
+    assert.match(html, /<title>Registering an attestation type - Attestation catalogue<\/title>/);
+    assert.match(html, /<main class="guide">/);
+    assert.ok(ids(html).includes('updating-a-type'));
+  });
+
+  it("links the repository, the SchemaMeta schema and the site's copy of the template", async () => {
+    const links = hrefs(pages.register);
+    assert.ok(links.includes('https://github.com/FindyFi/attestation-catalog'));
+    assert.ok(links.includes('/schema-meta.schema.json'));
+    assert.ok(links.includes('templates/attestation-rulebook.md'));
+    assert.ok(!links.some((l) => l.startsWith('../')));
+    assert.deepEqual(
+      await readFile(join(dir, 'templates', 'attestation-rulebook.md')),
+      await readFile(new URL('../templates/attestation-rulebook.md', import.meta.url)),
+    );
+  });
+
+  it("refuses a relative link the site can't serve", () => {
+    assert.throws(
+      () => renderGuide('# Guide\n\n[a record](../registry/records/x.json)\n', 'https://x.example'),
+      /links the site can't serve: \.\.\/registry\/records\/x\.json/,
+    );
+  });
+
+  it('finds the web address of a package.json repository', () => {
+    for (const [repository, url] of [
+      ['github:org/repo', 'https://github.com/org/repo'],
+      ['org/repo', 'https://github.com/org/repo'],
+      ['gitlab:org/repo', 'https://gitlab.com/org/repo'],
+      [
+        { type: 'git', url: 'git+https://git.example.org/org/repo.git' },
+        'https://git.example.org/org/repo',
+      ],
+      ['git@git.example.org:org/repo.git', 'https://git.example.org/org/repo'],
+      ['git+ssh://git@git.example.org/org/repo.git', 'https://git.example.org/org/repo'],
+    ]) {
+      assert.equal(repositoryUrl(repository), url, JSON.stringify(repository));
+    }
+    assert.throws(() => repositoryUrl(undefined), /no repository/);
+    assert.throws(() => repositoryUrl('file:../repo'), /no web address/);
   });
 });

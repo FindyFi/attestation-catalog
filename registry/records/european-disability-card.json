@@ -1,6 +1,7 @@
 {
   "id": "48ce3ff7-be0a-4b2e-a834-e67c8fada39b",
   "registered": "2026-12-10",
+  "documentation": "https://disability.digicredential.eu/",
   "schemaMeta": {
     "uri": "https://disability.digicredential.eu/rulebooks/european-disability-card/0.3/schema-meta.json",
     "integrity": "sha256-s62HrxafFmMMtV2g5wjR2Psxdr0v5EAvis9HPX5EWKM="

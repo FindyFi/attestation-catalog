@@ -22,6 +22,7 @@ const OB = 'https://openbadge.digicredential.eu';
 const URLS = {
   meta: `${OB}/rulebooks/open-badge/0.3/schema-meta.json`,
   rulebook: `${OB}/rulebooks/open-badge/0.3/rulebook-open-badge.html`,
+  documentation: `${OB}/`,
   vct: `${OB}/credentials/4.0.0/OpenBadgeVCT.json`,
   v1: `${OB}/credentials/v1/OpenBadgeVCT`,
   v2: `${OB}/credentials/v2/OpenBadgeVCT`,
@@ -33,6 +34,7 @@ const ID = '9477d9ac-06ae-43a7-a192-87306b0ebd11';
 const FILES = {
   [URLS.meta]: await fixture('schema-meta.json'),
   [URLS.rulebook]: Buffer.from('<!doctype html><title>Open Badge</title>'),
+  [URLS.documentation]: Buffer.from('<!doctype html><title>Open Badges</title>'),
   [URLS.vct]: await fixture('OpenBadgeVCT-4.0.0.json'),
   // Served as application/octet-stream, as they are live.
   [URLS.v1]: await fixture('OpenBadgeVCT-v1'),
@@ -70,6 +72,7 @@ const registryRecord = (files, meta = URLS.meta) => {
   return {
     id: schemaMeta.id,
     registered: '2026-12-06',
+    documentation: URLS.documentation,
     schemaMeta: { uri: meta, integrity: pin(bytes(meta)) },
     schemas: Object.fromEntries(schemaMeta.schemaURIs.map((s) => [s.uri, pin(bytes(s.uri))])),
     superseded: {
@@ -201,7 +204,25 @@ describe('build', () => {
       { uri: URLS.v3, integrity: pin(FILES[URLS.v3]), version: 'v3', name: 'Open Badge' },
     ]);
     assert.ok(s.asked.includes(URLS.rulebook));
+    assert.equal(record.documentation, URLS.documentation);
+    assert.ok(s.asked.includes(URLS.documentation));
     assert.deepEqual(s.warnings, []);
+  });
+
+  it('builds a record without documentation, and asks for none', async (t) => {
+    const s = await scenario(t, { record: (r) => delete r.documentation });
+    const [record] = (await s.run()).records;
+    assert.ok(!Object.hasOwn(record, 'documentation'));
+    assert.ok(!s.asked.includes(URLS.documentation));
+  });
+
+  it('checks the documentation without its fragment', async (t) => {
+    const s = await scenario(t, {
+      record: (r) => (r.documentation = `${URLS.documentation}#open-badge`),
+    });
+    const [record] = (await s.run()).records;
+    assert.equal(record.documentation, `${URLS.documentation}#open-badge`);
+    assert.ok(s.asked.includes(URLS.documentation));
   });
 
   it('pins the fixtures as registry/records/open-badge.json does', async () => {
@@ -478,6 +499,19 @@ describe('build', () => {
       assertOneFailure(errors, /^open-badge: /, escape(URLS.rulebook), /HTTP 404/);
     });
 
+    it('when the documentation does not return 200', async (t) => {
+      const errors = await failures(
+        await scenario(t, { files: (f) => delete f[URLS.documentation] }),
+      );
+      assertOneFailure(errors, /^open-badge: /, escape(URLS.documentation), /HTTP 404/);
+    });
+
+    it('when the documentation is not HTTPS', async (t) => {
+      const http = URLS.documentation.replace('https:', 'http:');
+      const errors = await failures(await scenario(t, { record: (r) => (r.documentation = http) }));
+      assertOneFailure(errors, /open-badge\.json/, /documentation/);
+    });
+
     it('when the rulebook is not HTTPS', async (t) => {
       const http = URLS.rulebook.replace('https:', 'http:');
       const errors = await failures(await scenario(t, { meta: (m) => (m.rulebookURI = http) }));
@@ -592,6 +626,7 @@ describe('versions', () => {
         files: (f) => {
           delete f[URLS.meta];
           delete f[URLS.rulebook];
+          delete f[URLS.documentation];
           f[URLS.vct] = json({ ...parsed(URLS.vct), name: 'Changed' });
         },
       },
@@ -606,7 +641,9 @@ describe('versions', () => {
     assert.deepEqual(ob.schemaMeta, parsed(URLS.meta));
     assert.equal(ob.schemas[0].name, parsed(URLS.vct).name);
     assert.equal(ob.schemas[0].integrity, pin(FILES[URLS.vct]));
-    assert.equal(s.warnings.length, 3, s.warnings.join('\n'));
+    assert.equal(s.warnings.length, 4, s.warnings.join('\n'));
+    assert.equal(ob.documentation, URLS.documentation);
+    assert.ok(s.warnings.some((w) => w.includes(URLS.documentation) && /HTTP 404/.test(w)));
     for (const url of [URLS.meta, URLS.vct]) {
       assert.ok(
         s.warnings.some((w) => w.includes(url) && w.includes('using the snapshot')),
@@ -795,14 +832,14 @@ describe('currentPins', () => {
     assert.deepEqual(pins, registryRecord(FILES));
   });
 
-  it('keeps registered, supersededBy and since', async (t) => {
+  it('keeps registered, supersededBy, since and documentation', async (t) => {
     const s = await scenario(t, {
       record: (r) => Object.assign(r, { registered: '2026-01-02' }, supersede(IDS[0])(r)),
     });
     const pins = await currentPins('open-badge', { registry: s.registry, fetch: s.fetch });
     assert.deepEqual(
-      [pins.registered, pins.supersededBy, pins.since],
-      ['2026-01-02', IDS[0], '2026-12-03'],
+      [pins.registered, pins.supersededBy, pins.since, pins.documentation],
+      ['2026-01-02', IDS[0], '2026-12-03', URLS.documentation],
     );
   });
 
@@ -814,7 +851,9 @@ describe('currentPins', () => {
       fetch: s.fetch,
       now: () => new Date('2026-12-06T12:00:00Z'),
     });
-    assert.deepEqual(pins, { ...registryRecord(FILES), superseded: {} });
+    const { documentation, ...expected } = registryRecord(FILES);
+    assert.ok(documentation);
+    assert.deepEqual(pins, { ...expected, superseded: {} });
     assert.equal(pins.registered, '2026-12-06');
   });
 

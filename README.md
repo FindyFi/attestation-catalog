@@ -100,9 +100,13 @@ You maintain a type; you do not need to use any particular host or tool.
    stays. Each entry is a pin string or `{ "integrity": "<pin>", "version": "v1" }`; the
    optional `version` labels that older URL in the history. List the URLs first (any
    value), then run `--print-pins` to fill in the pins.
-4. Run `npm run build:catalogue -- --snapshot <slug>` to save the pinned files to
+4. Optionally, add `"documentation": "<HTTPS URL>"`: your own pages about the type, such
+   as examples and guides. The type's page links to it next to the rulebook. Like the
+   rulebook, it must resolve but isn't pinned: the pages may change without a new pull
+   request. `--print-pins` keeps it.
+5. Run `npm run build:catalogue -- --snapshot <slug>` to save the pinned files to
    `registry/snapshots/`, and `npm run build` to check the whole catalogue.
-5. Open a pull request here with the record and its snapshots.
+6. Open a pull request here with the record and its snapshots.
 
 The catalogue shows only content that matches its pins, so a change to a published file
 reaches the catalogue only through a new pull request.

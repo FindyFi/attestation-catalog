@@ -526,6 +526,12 @@ describe("the maintainers' guide", () => {
     assert.match(html, /<title>Registering an attestation type - Attestation catalogue<\/title>/);
     assert.match(html, /<main class="guide">/);
     assert.ok(ids(html).includes('updating-a-type'));
+    assert.match(
+      html,
+      /<footer>Records follow EC TS11 v1\.0\.1\.<\/footer>/,
+      'no signed records here',
+    );
+    assert.match(pages.index, /<footer>[^<]*see the links on this page\.<\/footer>/);
   });
 
   it("links the repository, the SchemaMeta schema and the site's copy of the template", async () => {

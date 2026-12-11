@@ -36,7 +36,10 @@ function display(record) {
 export const nameOf = (record) => display(record).name ?? record.slug;
 export const statusOf = (record) => (/^0\./.test(record.schemaMeta.version) ? 'Draft' : 'Accepted');
 
-const layout = ({ title, root, body, head = '', scripts = '' }) => `<!DOCTYPE html>
+const FOOTER = `Records follow EC TS11 v1.0.1. Each record is also available as a signed
+JSON response; see the links on this page.`;
+
+const layout = ({ title, root, body, head = '', scripts = '', footer = FOOTER }) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -52,8 +55,7 @@ const layout = ({ title, root, body, head = '', scripts = '' }) => `<!DOCTYPE ht
 <main>
 ${body}
 </main>
-<footer>Records follow EC TS11 v1.0.1. Each record is also available as a signed
-JSON response; see the links on this page.</footer>${scripts}
+<footer>${footer}</footer>${scripts}
 </body>
 </html>
 `;
@@ -162,6 +164,7 @@ export function renderGuide(markdown, repository) {
     title: `${title} - Attestation catalogue`,
     root: '',
     body: `<p class="crumb"><a href="index.html">All types</a></p>\n${body}`,
+    footer: 'Records follow EC TS11 v1.0.1.',
   }).replace('<main>', '<main class="guide">');
 }
 
